@@ -1,0 +1,205 @@
+{
+  "captured": "2026-11-28T08:33:39.749Z",
+  "root": "E:/dsh-workspace/我的产出/影像工具/胶片模拟插件/com.dsh.filmlab",
+  "files": [
+    {
+      "path": "android/app/src/main/java/com/dsh/filmlab/MainActivity.java",
+      "bytes": 39932,
+      "lines": 966,
+      "modified": "2026-11-27T21:50:31.445Z",
+      "sha256": "f50a50073bd7934db1feceb17144008d7bb29046bee808759abcb9eda07074ac"
+    },
+    {
+      "path": "android/app/src/main/java/com/dsh/filmlab/CameraActivity.java",
+      "bytes": 23824,
+      "lines": 620,
+      "modified": "2026-11-27T22:01:21.650Z",
+      "sha256": "530ecfa84337a3a19897b95c2d02fde27573d67f3f69232b20a267b6dc692fa3"
+    },
+    {
+      "path": "android/app/src/main/java/com/dsh/filmlab/CameraController.java",
+      "bytes": 29803,
+      "lines": 759,
+      "modified": "2026-11-28T08:32:03.821Z",
+      "sha256": "37ca6f509b2ecd4e8a7a8268ef7462f5e9c84cbf4d8342f374e488b21588acd8"
+    },
+    {
+      "path": "android/app/src/main/java/com/dsh/filmlab/CameraGlRenderer.java",
+      "bytes": 14791,
+      "lines": 373,
+      "modified": "2026-11-28T08:33:01.518Z",
+      "sha256": "aec8c87f2848250dc1435bcfd4d43fe063f3a85c85d42b513cc24fe6cd847404"
+    },
+    {
+      "path": "android/app/src/main/java/com/dsh/filmlab/NativeImageStore.java",
+      "bytes": 4682,
+      "lines": 143,
+      "modified": "2026-11-27T21:50:21.696Z",
+      "sha256": "dc065e737918ffd45bb9ec0e3204c3143c5975db09587fbdd5baaf51381405a6"
+    },
+    {
+      "path": "android/app/src/main/java/com/dsh/filmlab/AssetServer.java",
+      "bytes": 5023,
+      "lines": 129,
+      "modified": "2026-11-27T21:44:46.675Z",
+      "sha256": "552028ded09b28546679f95583806e4349d254f53525d943e9363589185c4392"
+    },
+    {
+      "path": "android/app/src/main/java/com/dsh/filmlab/AssetMime.java",
+      "bytes": 3233,
+      "lines": 114,
+      "modified": "2026-11-27T21:10:23.979Z",
+      "sha256": "74d9c104dcafebccb62afb22d0f020c71a6ddc34c6a70a2ec5d9ac5aec35b36a"
+    },
+    {
+      "path": "android/app/src/main/java/com/dsh/filmlab/FilmLabFileProvider.java",
+      "bytes": 4758,
+      "lines": 137,
+      "modified": "2026-11-27T21:45:06.927Z",
+      "sha256": "d76ee00f470dfc77137e5ab34d58cb5f9545dbd01694b03471d9f07181e2cfcb"
+    },
+    {
+      "path": "android/app/src/main/AndroidManifest.xml",
+      "bytes": 2396,
+      "lines": 61,
+      "modified": "2026-11-27T21:49:10.966Z",
+      "sha256": "74227e107986e7743301c461eae5a02d4842e965bb1687bcd572c43a82fb204a"
+    },
+    {
+      "path": "android/app/build.gradle",
+      "bytes": 1370,
+      "lines": 60,
+      "modified": "2026-11-27T21:49:15.726Z",
+      "sha256": "22ba685ca35f753c6dbe876552c69caa4273c0530a5a2103b747d052847977d5"
+    },
+    {
+      "path": "js/core/mobile-ui.js",
+      "bytes": 82855,
+      "lines": 1610,
+      "modified": "2026-11-28T08:27:15.249Z",
+      "sha256": "75b285578c8b82fa17c0160a5bf77f1cbd5a35ae02622ef3310fa37df79e0f6d"
+    },
+    {
+      "path": "css/mobile.css",
+      "bytes": 42671,
+      "lines": 720,
+      "modified": "2026-11-28T08:27:39.075Z",
+      "sha256": "3297c6dc29ba169fd23034bee1e082b39494d1ed975a84ccdb3d7438085f47ad"
+    },
+    {
+      "path": "js/core/app-main.js",
+      "bytes": 175149,
+      "lines": 3408,
+      "modified": "2026-11-28T08:29:42.409Z",
+      "sha256": "b12a3fb81540ad1284b95b290a59889e63c16c75c4def450c8cbf30ad205c9d7"
+    },
+    {
+      "path": "js/core/app-state.js",
+      "bytes": 2152,
+      "lines": 64,
+      "modified": "2026-11-27T01:47:08.558Z",
+      "sha256": "474dfc442fee3adca03b76c47cc543c203bdf889a18ffdfaf54110f81d2dd57c"
+    },
+    {
+      "path": "js/core/export.js",
+      "bytes": 12843,
+      "lines": 273,
+      "modified": "2026-11-27T17:21:33.982Z",
+      "sha256": "38d0aec0c0187d1bd2166ad60572e6773ea7f11497d2da0eec02d6d228adfa8a"
+    },
+    {
+      "path": "js/core/frame_render.js",
+      "bytes": 18194,
+      "lines": 454,
+      "modified": "2026-11-27T19:07:34.948Z",
+      "sha256": "5d5ae6872ce38136450a75cfb570be1de6145fec4b8d9d2e100962b2b20ec097"
+    },
+    {
+      "path": "js/core/raw-loader.js",
+      "bytes": 6186,
+      "lines": 141,
+      "modified": "2026-11-27T12:03:49.347Z",
+      "sha256": "395e29c4dd8c67b948be8ca8d22865a613d59ebd442d7abdd72be9b6ff66fc90"
+    },
+    {
+      "path": "scripts/build_apk.ps1",
+      "bytes": 11499,
+      "lines": 220,
+      "modified": "2026-11-27T22:01:42.875Z",
+      "sha256": "6744990a0796d3bf5c21177490fd7f541956b2e493960ad4e8d5af821e652582"
+    },
+    {
+      "path": "scripts/build_mobile_bundle.js",
+      "bytes": 3235,
+      "lines": 91,
+      "modified": "2026-11-27T17:14:59.551Z",
+      "sha256": "aa7eef2f5ce1ce2a0d41e6e8bbba72f31564e37d67ac7e9f2cfecb170a9a0f4b"
+    }
+  ],
+  "apk": {
+    "bytes": 3235858,
+    "sha256": "d61576403fec9331bceb9a8ac7672e80976ed39bb6cc962c30ed09f897c4530f"
+  },
+  "r8": [
+    {
+      "path": "js/fl_grade.js",
+      "project": "8ffaf7df105a1b5bfa3e5566fb4b1dc2",
+      "cep": "8ffaf7df105a1b5bfa3e5566fb4b1dc2",
+      "eq": true
+    },
+    {
+      "path": "js/filmCanvas.js",
+      "project": "cc04578ec091da47628998d4d97e1e46",
+      "cep": "cc04578ec091da47628998d4d97e1e46",
+      "eq": true
+    },
+    {
+      "path": "js/fl_photo.js",
+      "project": "f5327d4c6405553a370c6ca0f2645bbc",
+      "cep": "f5327d4c6405553a370c6ca0f2645bbc",
+      "eq": true
+    },
+    {
+      "path": "jsx/host.jsx",
+      "project": "bf7522c4739e9a6101a38840e8b5f9b8",
+      "cep": "bf7522c4739e9a6101a38840e8b5f9b8",
+      "eq": true
+    },
+    {
+      "path": "js/lut_exact.js",
+      "project": "34d20d9bb71db47749d877cd2d440608",
+      "cep": "34d20d9bb71db47749d877cd2d440608",
+      "eq": true
+    },
+    {
+      "path": "js/workbench.js",
+      "project": "8b06fcda5da07f08082e3cbb88892976",
+      "cep": "8b06fcda5da07f08082e3cbb88892976",
+      "eq": true
+    },
+    {
+      "path": "js/panel.js",
+      "project": "f315b426e5f51ea2626d5eb733ed43cb",
+      "cep": "f315b426e5f51ea2626d5eb733ed43cb",
+      "eq": true
+    }
+  ],
+  "payloadProbe": {
+    "bundleGrid": 17,
+    "matchingFilms": [
+      "Portra 160",
+      "Portra 400",
+      "Kodak Portra 100t",
+      "Kodak Tri X320",
+      "Fuji 400H_",
+      "Fujii Velvia 50",
+      "VSCOX KG2 Kodak Gold 200",
+      "VSCO M4 Fade",
+      "Ilford HP5",
+      "Moonlight",
+      "LateSunset"
+    ],
+    "rgb33B64": 143748,
+    "rgb17B64": 19652
+  }
+}

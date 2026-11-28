@@ -1,0 +1,184 @@
+[
+  {
+    "probe": "settings callback",
+    "call": "setLayout({ workspace: b.dataset.workspace });",
+    "error": "ReferenceError: setLayout is not defined"
+  },
+  {
+    "probe": "settings callback",
+    "call": "setLayout({ hand: b.dataset.hand });",
+    "error": "ReferenceError: setLayout is not defined"
+  },
+  {
+    "probe": "settings callback",
+    "call": "setLayout({ density: b.dataset.density });",
+    "error": "ReferenceError: setLayout is not defined"
+  },
+  {
+    "probe": "settings callback",
+    "call": "setLayout({ filmView: b.dataset.filmview });",
+    "error": "ReferenceError: setLayout is not defined"
+  },
+  {
+    "probe": "exact resize listener simulated 20 timer ticks",
+    "dispatch": 20,
+    "switches": 20,
+    "pendingTimers": 1
+  },
+  {
+    "probe": "actual fullExportPreview portrait 3000x4000 request 1440",
+    "result": {
+      "width": 1440,
+      "height": 1920,
+      "mime": "image/jpeg",
+      "quality": 0.9
+    },
+    "fullRequests": [
+      {
+        "W": 3000,
+        "H": 4000,
+        "tile": 1024
+      }
+    ]
+  },
+  {
+    "probe": "actual frameById none",
+    "result": {
+      "id": "white",
+      "name": "经典白边",
+      "desc": "4% 象牙白卡纸，暗房标准装裱",
+      "pad": 0.04,
+      "bg": "#f4f0e8"
+    }
+  },
+  {
+    "probe": "camera ready order modeled from exact source",
+    "callbackInOpen": true,
+    "activitySequence": true,
+    "result": false
+  },
+  {
+    "probe": "node --check",
+    "file": "js/core/mobile-ui.js",
+    "status": 0,
+    "stderr": "(node:23460) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.\n(Use `node --trace-warnings ...` to show where the warning was created)\n"
+  },
+  {
+    "probe": "node --check",
+    "file": "js/core/app-main.js",
+    "status": 0,
+    "stderr": "(node:53544) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.\n(Use `node --trace-warnings ...` to show where the warning was created)\n"
+  },
+  {
+    "probe": "node --check",
+    "file": "js/core/export.js",
+    "status": 0,
+    "stderr": "(node:36944) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.\n(Use `node --trace-warnings ...` to show where the warning was created)\n"
+  },
+  {
+    "probe": "node --check",
+    "file": "js/core/frame_render.js",
+    "status": 0,
+    "stderr": "(node:23752) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.\n(Use `node --trace-warnings ...` to show where the warning was created)\n"
+  },
+  {
+    "probe": "snapshot integrity current files",
+    "files": [
+      {
+        "path": "android/app/src/main/java/com/dsh/filmlab/MainActivity.java",
+        "snapshotIntact": true,
+        "currentMatches": true
+      },
+      {
+        "path": "android/app/src/main/java/com/dsh/filmlab/CameraActivity.java",
+        "snapshotIntact": true,
+        "currentMatches": true
+      },
+      {
+        "path": "android/app/src/main/java/com/dsh/filmlab/CameraController.java",
+        "snapshotIntact": true,
+        "currentMatches": true
+      },
+      {
+        "path": "android/app/src/main/java/com/dsh/filmlab/CameraGlRenderer.java",
+        "snapshotIntact": true,
+        "currentMatches": true
+      },
+      {
+        "path": "android/app/src/main/java/com/dsh/filmlab/NativeImageStore.java",
+        "snapshotIntact": true,
+        "currentMatches": true
+      },
+      {
+        "path": "android/app/src/main/java/com/dsh/filmlab/AssetServer.java",
+        "snapshotIntact": true,
+        "currentMatches": true
+      },
+      {
+        "path": "android/app/src/main/java/com/dsh/filmlab/AssetMime.java",
+        "snapshotIntact": true,
+        "currentMatches": true
+      },
+      {
+        "path": "android/app/src/main/java/com/dsh/filmlab/FilmLabFileProvider.java",
+        "snapshotIntact": true,
+        "currentMatches": true
+      },
+      {
+        "path": "android/app/src/main/AndroidManifest.xml",
+        "snapshotIntact": true,
+        "currentMatches": true
+      },
+      {
+        "path": "android/app/build.gradle",
+        "snapshotIntact": true,
+        "currentMatches": true
+      },
+      {
+        "path": "js/core/mobile-ui.js",
+        "snapshotIntact": true,
+        "currentMatches": true
+      },
+      {
+        "path": "css/mobile.css",
+        "snapshotIntact": true,
+        "currentMatches": true
+      },
+      {
+        "path": "js/core/app-main.js",
+        "snapshotIntact": true,
+        "currentMatches": true
+      },
+      {
+        "path": "js/core/app-state.js",
+        "snapshotIntact": true,
+        "currentMatches": true
+      },
+      {
+        "path": "js/core/export.js",
+        "snapshotIntact": true,
+        "currentMatches": true
+      },
+      {
+        "path": "js/core/frame_render.js",
+        "snapshotIntact": true,
+        "currentMatches": true
+      },
+      {
+        "path": "js/core/raw-loader.js",
+        "snapshotIntact": true,
+        "currentMatches": true
+      },
+      {
+        "path": "scripts/build_apk.ps1",
+        "snapshotIntact": true,
+        "currentMatches": true
+      },
+      {
+        "path": "scripts/build_mobile_bundle.js",
+        "snapshotIntact": true,
+        "currentMatches": true
+      }
+    ]
+  }
+]

@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ExtensionManifest Version="7.0" ExtensionBundleId="com.dsh.filmlab"
+                   ExtensionBundleVersion="1.2.0"
+                   ExtensionBundleName="FilmLab 胶片模拟"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <ExtensionList>
+    <Extension Id="com.dsh.filmlab.panel" Version="1.0.0"/>
+    <Extension Id="com.dsh.filmlab.workbench" Version="1.0.0"/>
+    <Extension Id="com.dsh.filmlab.v2" Version="1.0.0"/>
+  </ExtensionList>
+
+  <ExecutionEnvironment>
+    <HostList>
+      <Host Name="PHXS" Version="[14.0,99.9]"/>
+      <Host Name="PHSP" Version="[14.0,99.9]"/>
+    </HostList>
+    <LocaleList>
+      <Locale Code="All"/>
+    </LocaleList>
+    <RequiredRuntimeList>
+      <RequiredRuntime Name="CSXS" Version="6.0"/>
+    </RequiredRuntimeList>
+  </ExecutionEnvironment>
+
+  <DispatchInfoList>
+    
+    <Extension Id="com.dsh.filmlab.panel">
+      <DispatchInfo>
+        <Resources>
+          <MainPath>./index.html</MainPath>
+          <ScriptPath>./jsx/host.jsx</ScriptPath>
+          <CEFCommandLine>
+            <Parameter>--use-gl=angle</Parameter>
+            <Parameter>--use-angle=d3d11</Parameter>
+            <Parameter>--disable-features=Vulkan</Parameter>
+            <Parameter>--disable-gpu-compositing</Parameter>
+            <Parameter>--allow-file-access</Parameter>
+            <Parameter>--allow-file-access-from-files</Parameter>
+            <Parameter>--enable-nodejs</Parameter>
+            <Parameter>--mixed-context</Parameter>
+          </CEFCommandLine>
+        </Resources>
+        <Lifecycle>
+          <AutoVisible>false</AutoVisible>       </Lifecycle>
+        <UI>
+          <Type>Panel</Type>
+          <Menu>胶片模拟 · 小面板（备用）</Menu>
+          <Geometry>
+            <Size>
+              <Width>380</Width>
+              <Height>760</Height>
+            </Size>
+            <MinSize>
+              <Width>320</Width>
+              <Height>480</Height>
+            </MinSize>
+            <MaxSize>
+              <Width>900</Width>
+              <Height>1200</Height>
+            </MaxSize>
+          </Geometry>
+        </UI>
+      </DispatchInfo>
+    </Extension>
+
+    
+    <Extension Id="com.dsh.filmlab.workbench">
+      <DispatchInfo>
+        <Resources>
+          <MainPath>./wb/index.html</MainPath>
+          <ScriptPath>./jsx/host.jsx</ScriptPath>
+          <CEFCommandLine>
+            <Parameter>--use-gl=angle</Parameter>
+            <Parameter>--use-angle=d3d11</Parameter>
+            <Parameter>--disable-features=Vulkan</Parameter>
+            <Parameter>--disable-gpu-compositing</Parameter>
+            <Parameter>--allow-file-access</Parameter>
+            <Parameter>--allow-file-access-from-files</Parameter>
+            <Parameter>--enable-nodejs</Parameter>
+            <Parameter>--mixed-context</Parameter>
+          </CEFCommandLine>
+        </Resources>
+        <Lifecycle>
+          <AutoVisible>true</AutoVisible>
+        </Lifecycle>
+        <UI>
+          <Type>Panel</Type>
+          <Menu>胶片模拟 · 大暗房</Menu>
+          <Geometry>
+            <Size>
+              <Width>1280</Width>
+              <Height>860</Height>
+            </Size>
+            <MinSize>
+              <Width>560</Width>
+              <Height>480</Height>
+            </MinSize>
+            <MaxSize>
+              <Width>2400</Width>
+              <Height>1500</Height>
+            </MaxSize>
+          </Geometry>
+        </UI>
+      </DispatchInfo>
+    </Extension>
+    <Extension Id="com.dsh.filmlab.v2">
+      <DispatchInfo>
+        <Resources>
+          <MainPath>./cep_v2.html</MainPath>
+          <ScriptPath>./jsx/host_v2.jsx</ScriptPath>
+          <CEFCommandLine>
+            <Parameter>--use-gl=angle</Parameter>
+            <Parameter>--use-angle=d3d11</Parameter>
+            <Parameter>--disable-features=Vulkan</Parameter>
+            <Parameter>--disable-gpu-compositing</Parameter>
+            <Parameter>--allow-file-access</Parameter>
+            <Parameter>--allow-file-access-from-files</Parameter>
+            <Parameter>--enable-nodejs</Parameter>
+            <Parameter>--mixed-context</Parameter>
+          </CEFCommandLine>
+        </Resources>
+        <Lifecycle>
+          <AutoVisible>false</AutoVisible>
+        </Lifecycle>
+        <UI>
+          <Type>Panel</Type>
+          <Menu>胶片模拟 · 新内核 v2</Menu>
+          <Geometry>
+            <Size>
+              <Width>1180</Width>
+              <Height>820</Height>
+            </Size>
+            <MinSize>
+              <Width>760</Width>
+              <Height>560</Height>
+            </MinSize>
+            <MaxSize>
+              <Width>2400</Width>
+              <Height>1600</Height>
+            </MaxSize>
+          </Geometry>
+        </UI>
+      </DispatchInfo>
+    </Extension>
+
+  </DispatchInfoList>
+</ExtensionManifest>

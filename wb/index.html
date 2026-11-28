@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>胶片模拟 · 大暗房</title>
+<link rel="stylesheet" href="../css/workbench.css?v=10">
+<style>html,body{margin:0;background:#141212;color:#e8d9cd;font:12px "Microsoft YaHei","Segoe UI",sans-serif}
+#bootTip{padding:24px;font-size:13px;line-height:1.7;color:#c9a184}</style>
+</head>
+<body class="wb">
+<div id="bootTip">正在加载大暗房…<br>如果这行字一直不动，说明界面脚本没跑起来（把这句话发我即可定位）。</div>
+
+<header class="wb-hd">
+  <div class="hd-title">
+    <span class="lamp"></span>
+    <span class="hd-brand">胶片模拟</span>
+    <span class="sub">大暗房</span>
+    <span class="ver">FilmLab Workbench</span>
+  </div>
+  <div class="hd-right">
+    <span id="memBadge" class="membadge off">无记忆</span>
+    <span id="linkState" class="link off">未连接</span>
+    <button id="btnRefresh" class="ghost">刷新 LUT</button>
+    <button id="btnClose" class="ghost">关闭窗口</button>
+  </div>
+</header>
+
+<main class="wb-body">
+
+  <!-- 左：胶片库 -->
+  <aside class="col col-lib">
+    <div class="col-title">
+      <span class="ct-title-wrap">
+        <span>胶片库</span>
+        <b id="lutCount" class="cnt">未加载</b>
+      </span>
+      <span class="ct-right">
+        <button id="btnCurated" class="mini solid" title="精选模式：同一基础型号只留最有辨识度的一支">精选</button>
+        <button id="btnThumbs" class="mini" title="为当前列表生成 200px 实景小样缓存">小样缓存</button>
+        <button id="btnBase" class="mini" title="重新从 PS 当前文档截取 780px 基准底图">刷新底图</button>
+        <button id="btnOpenImg" class="mini" title="直接打开本机图片：JPG/PNG/TIFF 交给 PS，RAW 先静默解码成干净 TIFF 再打开">打开图片</button>
+        <button id="btnClearFilter" class="mini" title="重置搜索词与四维筛选">清空</button>
+      </span>
+    </div>
+
+    <div class="search-wrap">
+      <input id="search" type="search" placeholder="搜索胶片型号 / 风格…（portra / velvia / tri-x / 800t）">
+    </div>
+
+    <div class="filter-box" id="filterBox">
+      <div class="filter-hd">
+        <span class="filter-hd-title">四维筛选 <em id="filterSummary" class="filter-summary">全部</em></span>
+        <button id="btnFilterFold" class="mini" type="button" title="折叠或展开筛选标签，给胶片墙留更多空间">收起筛选</button>
+      </div>
+      <div id="filterBody" class="filters">
+        <div class="frow"><span class="flab">厂商</span><div id="brandChips" class="chips"></div></div>
+        <div class="frow"><span class="flab">风格</span><div id="styleChips" class="chips"></div></div>
+        <div class="frow"><span class="flab">特征</span><div id="famChips" class="chips"></div></div>
+        <div class="frow"><span class="flab">场景</span><div id="sceneChips" class="chips"></div></div>
+      </div>
+    </div>
+
+    <div class="recipe-bar">
+      <div class="recipe-input-row">
+        <input id="recipeName" type="text" maxlength="18" placeholder="保存当前配方，例如：夜景800T / 富士清透">
+        <button id="btnSaveRecipe" class="mini solid">存配方</button>
+      </div>
+      <div id="recipeList" class="recipes"></div>
+    </div>
+
+    <div id="lutList" class="lib-grid"></div>
+  </aside>
+
+  <!-- 中：大试印台 -->
+  <section class="col col-stage">
+    <div class="stage-head">
+      <div class="stage-head-left">
+        <span class="stamp">试印台</span>
+        <div class="cmp">
+          <button id="btnCmpSingle" class="mini on">单图</button>
+          <button id="btnCmpSplit" class="mini">分屏</button>
+          <button id="btnCmpSide" class="mini">并排</button>
+          <button id="btnZoom" class="mini">100%</button>
+        </div>
+      </div>
+      <span id="stageNote" class="stamp-note">代理预览，不动原图</span>
+    </div>
+
+    <div class="scope">
+      <div class="sprocket"></div>
+      <div id="frame" class="frame">
+        <canvas id="pvCanvas"></canvas>
+        <canvas id="pvCanvasB"></canvas>
+        <div id="splitLine" class="splitline"><i></i></div>
+        <img id="pvImg" alt="" />
+        <div id="pvEmpty" class="ph">试 印 台<br><i>左边挑一张胶片卡，这里实时出小样</i></div>
+        <div class="scanline"></div>
+      </div>
+      <div class="sprocket r"></div>
+    </div>
+
+    <div class="pv-meta">
+      <div class="pv-line1">
+        <span id="pvName" class="pv-name">未选胶片</span>
+        <span id="pvStyle" class="tag dim">—</span>
+      </div>
+      <div class="pv-subrow">
+        <div id="pvDesc" class="pv-desc">左边挑一张卡片，这里出小样。</div>
+        <div id="pvTraits" class="pv-traits">—</div>
+      </div>
+      <div id="pvHint" class="pv-hint">—</div>
+    </div>
+
+    <div class="stage-bar">
+      <button id="btnApply" class="primary">显影 · 应用到原图</button>
+      <div class="stage-sec-btns">
+        <button id="btnToggle" class="ghost" title="快捷键 O：在试印/原图之间来回切">切到原图</button>
+        <button id="btnCompare" class="ghost" title="按住临时隐藏 PS 里的胶片模拟图层组">按住对比</button>
+        <button id="btnPs" class="ghost" title="用 PS 跑一次真实 LUT（会短暂切换一次文档）">PS 实样</button>
+        <button id="btnCalib" class="ghost" title="轻/中/重三档各跑一次 PS 真样张，插值补偿">三点校准</button>
+        <button id="btnRemove" class="ghost danger-ghost" title="删除当前文档里的胶片模拟图层组">移除组</button>
+      </div>
+    </div>
+
+    <div class="stage-opts">
+      <label class="chk"><input id="autoPreview" type="checkbox" checked> 实时试印（代理 780px）</label>
+      <label class="chk"><input id="bigPreview" type="checkbox"> 大图也跟（整幅，较慢）</label>
+      <span class="kbd-tip"><b>O</b> 切原图 · <b>空格</b> 按住对比 · <b>F</b> 100% · <b>C</b> 暗角居中 · 双击滑杆复位</span>
+    </div>
+  </section>
+
+  <!-- 右：基础影调 + 质感模块 + 批量 -->
+  <aside class="col col-ctl">
+    <!-- 抽屉 1：基础影调 -->
+    <div class="drawer" data-dw="tone">
+      <div class="dw-head">
+        <label class="sw"><input id="useTone" type="checkbox" checked><i></i></label>
+        <span class="dw-name">基础影调</span>
+        <button class="dw-reset" data-reset="tone" title="复位本节">↺</button>
+        <span class="dw-caret">▾</span>
+      </div>
+      <div class="dw-body">
+        <div class="ctl-sub">RAW 直出（.ARW / .DNG / .CR2 / .NEF / .RAF 拖进试印台即可）</div>
+        <div class="ctl">
+          <div class="top"><span>智能测光 / 高光找回</span><b id="vRawMeter">off</b></div>
+          <div class="row2">
+            <label class="sw"><input id="rawAutoMeter" type="checkbox"><i></i></label>
+            <span class="stamp-note">按 p5·p50·p95 自动锚到胶片甜区</span>
+          </div>
+        </div>
+        <div class="ctl bipolar"><div class="top"><span>索尼去黄绿</span><b id="vSonyFix">0</b></div>
+          <input id="sonyFix" type="range" min="0" max="100" value="0" data-def="0"></div>
+        <div class="ctl-sub">白平衡与曝光</div>
+        <div class="row2">
+          <div class="ctl bipolar"><div class="top"><span>色温</span><b id="vTemp">0</b></div>
+            <input id="temp" type="range" min="-100" max="100" value="0" data-def="0"></div>
+          <div class="ctl bipolar"><div class="top"><span>色调</span><b id="vTint">0</b></div>
+            <input id="tint" type="range" min="-100" max="100" value="0" data-def="0"></div>
+        </div>
+        <div class="ctl bipolar"><div class="top"><span>曝光</span><b id="vExp">0.0 EV</b></div>
+          <input id="exposure" type="range" min="-20" max="20" value="0" data-def="0"></div>
+
+        <div class="ctl-sub">反差与明暗</div>
+        <div class="ctl bipolar"><div class="top"><span>对比度</span><b id="vContrast">0</b></div>
+          <input id="contrast" type="range" min="-100" max="100" value="0" data-def="0"></div>
+        <div class="row2">
+          <div class="ctl"><div class="top"><span>高光恢复</span><b id="vHigh">0</b></div>
+            <input id="highlight" type="range" min="0" max="100" value="0" data-def="0"></div>
+          <div class="ctl"><div class="top"><span>阴影恢复</span><b id="vShadow">0</b></div>
+            <input id="shadow" type="range" min="0" max="100" value="0" data-def="0"></div>
+        </div>
+        <div class="row2">
+          <div class="ctl bipolar"><div class="top"><span>白色色阶</span><b id="vWhite">0</b></div>
+            <input id="white" type="range" min="-100" max="100" value="0" data-def="0"></div>
+          <div class="ctl bipolar"><div class="top"><span>黑色色阶</span><b id="vBlack">0</b></div>
+            <input id="black" type="range" min="-100" max="100" value="0" data-def="0"></div>
+        </div>
+
+        <div class="ctl-sub">色彩与空气感</div>
+        <div class="ctl"><div class="top"><span>去灰通透</span><b id="vDehaze">0</b></div>
+          <input id="dehaze" type="range" min="0" max="100" value="0" data-def="0"></div>
+        <div class="row2">
+          <div class="ctl bipolar"><div class="top"><span>自然饱和度</span><b id="vVib">0</b></div>
+            <input id="vibrance" type="range" min="-100" max="100" value="0" data-def="0"></div>
+          <div class="ctl bipolar"><div class="top"><span>饱和度</span><b id="vSat">0</b></div>
+            <input id="saturation" type="range" min="-100" max="100" value="0" data-def="0"></div>
+        </div>
+        <div class="ctl"><div class="top"><span>黑位抬升（哑光空气感）</span><b id="vFade">0</b></div>
+          <input id="fade" type="range" min="0" max="100" value="0" data-def="0"></div>
+        <div class="ctl"><div class="top"><span>趾部底灰（分通道垫底）</span><b id="vToe">0</b></div>
+          <input id="toeAmt" type="range" min="0" max="100" value="0" data-def="0"></div>
+        <div class="ctl bipolar"><div class="top"><span>底灰倾向（负冷青 / 正暖棕）</span><b id="vToeB">0</b></div>
+          <input id="toeB" type="range" min="-100" max="100" value="0" data-def="0"></div>
+        <!-- ★ R8 S5：高光退彩在 PS 27.4 的图层链上无法落地（SelectiveColor setd 被静默丢弃，
+             真机 3.25M 高光像素 ΔC*=0）→ 入口暂时隐藏，先做到「所见即所得、零假功能」。
+             纯数学实现仍保留在 fl_grade.js / filmCanvas.js，将来修好描述符可直接恢复本块。 -->
+        <div class="ctl" id="ctlHiDesat" style="display:none"><div class="top"><span>高光退彩（白点去彩）</span><b id="vHiDesat">0</b></div>
+          <input id="hiDesat" type="range" min="0" max="100" value="0" data-def="0"></div>
+
+        <div class="ctl-sub">富士清透感</div>
+        <div class="ctl"><div class="top"><span>色彩密度（减法饱和）</span><b id="vChrome">0</b></div>
+          <input id="colorChrome" type="range" min="0" max="100" value="0" data-def="0"></div>
+        <div class="ctl bipolar"><div class="top"><span>显影液微反差</span><b id="vClarity">0</b></div>
+          <input id="clarity" type="range" min="-50" max="100" value="0" data-def="0"></div>
+      </div>
+    </div>
+
+    <!-- 抽屉：人像精修（默认折叠；管线在 LUT / 颗粒之前） -->
+    <div class="drawer collapsed" data-dw="portrait">
+      <div class="dw-head">
+        <label class="sw"><input id="usePortrait" type="checkbox"><i></i></label>
+        <span class="dw-name">人像精修（高低频）</span>
+        <button class="dw-reset" data-reset="portrait" title="复位本节">↺</button>
+        <span class="dw-caret">▾</span>
+      </div>
+      <div class="dw-body">
+        <div class="ctl-sub">商业高低频磨皮（磨完皮再上胶片色与银盐颗粒）</div>
+        <div class="ctl-sub">肤质档位（一点即套；拖滑杆则回到手动）</div>
+        <div class="row tints" id="portraitTiers">
+          <button class="tint" data-pt="1">留肌理</button>
+          <button class="tint" data-pt="2">商业清透</button>
+          <button class="tint" data-pt="3">质感男士</button>
+        </div>
+        <div class="ctl"><div class="top"><span>磨皮（保留毛孔质感）</span><b id="vSkinSmooth">0</b></div>
+          <input id="skinSmooth" type="range" min="0" max="100" value="0" data-def="0"></div>
+        <div class="ctl"><div class="top"><span>肤色通透匀净</span><b id="vSkinBright">0</b></div>
+          <input id="skinBright" type="range" min="0" max="100" value="0" data-def="0"></div>
+        <div class="ctl"><div class="top"><span>五官提神微锐</span><b id="vEyeSharp">0</b></div>
+          <input id="eyeSharp" type="range" min="0" max="100" value="0" data-def="0"></div>
+        <div class="stamp-note" style="line-height:1.5">眉毛 / 睫毛 / 唇线 / 发丝默认 100% 保留；PS 端落成「人像精修·高低频」置于 LUT 之下，只需 Ctrl+Shift+X 液化即可出片</div>
+      </div>
+    </div>
+
+    <!-- 抽屉 2：胶片 LUT -->
+    <div class="drawer" data-dw="film">
+      <div class="dw-head">
+        <span class="sw ghost"></span>
+        <span class="dw-name">胶片曲线 LUT</span>
+        <button class="dw-reset" data-reset="film" title="复位本节">↺</button>
+        <span class="dw-caret">▾</span>
+      </div>
+      <div class="dw-body">
+        <div class="ctl"><div class="top"><span>整体强度</span><b id="vStrength">100</b></div>
+          <input id="strength" type="range" min="0" max="100" value="100" data-def="100"></div>
+        <div class="ctl"><div class="top"><span>LUT 混合</span><b id="vLut">100</b></div>
+          <input id="lutOpacity" type="range" min="0" max="100" value="100" data-def="100"></div>
+        <div class="ctl"><div class="top"><span>高光肩部压缩</span><b id="vTone">2</b></div>
+          <input id="tone" type="range" min="0" max="5" value="2" data-def="2"></div>
+        <label class="chk"><input id="lutExact" type="checkbox"> 真 3D LUT 精确层（四面体全分辨率，ΔE≈0，慢约 1 秒）</label>
+      </div>
+    </div>
+
+    <!-- 抽屉 3：光晕 -->
+    <div class="drawer" data-dw="hal">
+      <div class="dw-head">
+        <label class="sw"><input id="useHal" type="checkbox" checked><i></i></label>
+        <span class="dw-name">光晕 Halation</span>
+        <button class="dw-reset" data-reset="hal" title="复位本节">↺</button>
+        <span class="dw-caret">▾</span>
+      </div>
+      <div class="dw-body">
+        <div class="row2">
+          <div class="ctl"><div class="top"><span>强度</span><b id="vHal">35</b></div>
+            <input id="halation" type="range" min="0" max="100" value="35" data-def="35"></div>
+          <div class="ctl"><div class="top"><span>扩散半径</span><b id="vHalR">32</b></div>
+            <input id="halRadius" type="range" min="0" max="100" value="32" data-def="32"></div>
+        </div>
+        <div class="ctl"><div class="top"><span>边缘梯度门（100=只出在明暗边）</span><b id="vHaloEdge">100</b></div>
+          <input id="haloEdge" type="range" min="0" max="100" value="100" data-def="100"></div>
+        <div class="ctl"><div class="top"><span>空气柔焦（黑柔感）</span><b id="vDiffusion">0</b></div>
+          <input id="diffusion" type="range" min="0" max="100" value="0" data-def="0"></div>
+        <div class="row tints">
+          <button class="tint" data-r="255" data-g="90" data-b="30"><i class="t-dot" style="background:rgb(255,90,30)"></i>红橙</button>
+          <button class="tint" data-r="255" data-g="45" data-b="30"><i class="t-dot" style="background:rgb(255,45,30)"></i>深红</button>
+          <button class="tint" data-r="255" data-g="150" data-b="80"><i class="t-dot" style="background:rgb(255,150,80)"></i>淡金</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 抽屉 4：颗粒 -->
+    <div class="drawer" data-dw="grain">
+      <div class="dw-head">
+        <label class="sw"><input id="useGrain" type="checkbox" checked><i></i></label>
+        <span class="dw-name">颗粒 Grain</span>
+        <button class="dw-reset" data-reset="grain" title="复位本节">↺</button>
+        <span class="dw-caret">▾</span>
+      </div>
+      <div class="dw-body">
+        <div class="ctl"><div class="top"><span>颗粒强度</span><b id="vGrain">12</b></div>
+          <input id="grain" type="range" min="0" max="50" value="12" data-def="12"></div>
+        <label class="chk"><input id="grainMono" type="checkbox" checked> 单色颗粒（更接近银盐）</label>
+        <div class="ctl-sub">颗粒类型（银盐母版）</div>
+        <div class="row tints" id="grainStyles">
+          <button class="tint on" data-g="fine_100"><i class="t-dot" style="background:rgb(228,228,228)"></i>细腻100</button>
+          <button class="tint" data-g="portrait_400"><i class="t-dot" style="background:rgb(198,198,198)"></i>人像400</button>
+          <button class="tint" data-g="gritty_1600"><i class="t-dot" style="background:rgb(150,150,150)"></i>粗银1600</button>
+        </div>
+        <div class="ctl-sub">片幅尺度</div>
+        <div class="row tints" id="cropBtns">
+          <button class="tint on" data-c="135">135 全画幅</button>
+          <button class="tint" data-c="120">120 中画幅</button>
+          <button class="tint" data-c="4x5">4×5 大画幅</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 抽屉 5：暗角 -->
+    <div class="drawer" data-dw="vig">
+      <div class="dw-head">
+        <label class="sw"><input id="useVig" type="checkbox" checked><i></i></label>
+        <span class="dw-name">暗角 Vignette</span>
+        <button class="dw-reset" data-reset="vig" title="复位本节">↺</button>
+        <span class="dw-caret">▾</span>
+      </div>
+      <div class="dw-body">
+        <div class="ctl"><div class="top"><span>暗角强度</span><b id="vVig">32</b></div>
+          <input id="vignette" type="range" min="0" max="100" value="32" data-def="32"></div>
+        <div class="row2">
+          <div class="ctl"><div class="top"><span>半径</span><b id="vVigR">46</b></div>
+            <input id="vigRadius" type="range" min="30" max="60" value="46" data-def="46"></div>
+          <div class="ctl"><div class="top"><span>羽化</span><b id="vVigF">18</b></div>
+            <input id="vigFeather" type="range" min="5" max="35" value="18" data-def="18"></div>
+        </div>
+        <div class="row2">
+          <div class="ctl"><div class="top"><span>圆度</span><b id="vVigRound">0</b></div>
+            <input id="vigRound" type="range" min="0" max="100" value="0" data-def="0"></div>
+          <div class="ctl"><div class="top"><span>中心 X</span><b id="vVigCX">50</b></div>
+            <input id="vigCenterX" type="range" min="30" max="70" value="50" data-def="50"></div>
+        </div>
+        <div class="row2 align-end">
+          <div class="ctl"><div class="top"><span>中心 Y</span><b id="vVigCY">50</b></div>
+            <input id="vigCenterY" type="range" min="30" max="70" value="50" data-def="50"></div>
+          <button id="btnVigCenter" class="mini vig-center-btn">居中复位</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 抽屉：三段分离色调（默认折叠） -->
+    <div class="drawer collapsed" data-dw="split">
+      <div class="dw-head">
+        <label class="sw"><input id="useSplit" type="checkbox"><i></i></label>
+        <span class="dw-name">分离色调 Split Toning</span>
+        <button class="dw-reset" data-reset="split" title="复位本节">↺</button>
+        <span class="dw-caret">▾</span>
+      </div>
+      <div class="dw-body">
+        <div class="ctl-sub">阴影（暗部底色）</div>
+        <div class="row2">
+          <div class="ctl bipolar"><div class="top"><span>青—红</span><b id="vShdCR">0</b></div>
+            <input id="shdCR" type="range" min="-50" max="50" value="0" data-def="0"></div>
+          <div class="ctl bipolar"><div class="top"><span>蓝—黄</span><b id="vShdBY">0</b></div>
+            <input id="shdBY" type="range" min="-50" max="50" value="0" data-def="0"></div>
+        </div>
+        <div class="ctl-sub">高光（亮部底色）</div>
+        <div class="row2">
+          <div class="ctl bipolar"><div class="top"><span>青—红</span><b id="vHiCR">0</b></div>
+            <input id="hiCR" type="range" min="-50" max="50" value="0" data-def="0"></div>
+          <div class="ctl bipolar"><div class="top"><span>蓝—黄</span><b id="vHiBY">0</b></div>
+            <input id="hiBY" type="range" min="-50" max="50" value="0" data-def="0"></div>
+        </div>
+        <div class="ctl-sub">一键风格</div>
+        <div class="row tints" id="splitPresets">
+          <button class="tint" data-s="vsco">VSCO 冷灰</button>
+          <button class="tint" data-s="fuji">富士清透</button>
+          <button class="tint" data-s="kodak">柯达暖金</button>
+          <button class="tint" data-s="teal">青橙电影</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 抽屉：暗房放大机黑白（默认折叠） -->
+    <div class="drawer collapsed" data-dw="darkroom">
+      <div class="dw-head">
+        <label class="sw"><input id="useDarkroom" type="checkbox"><i></i></label>
+        <span class="dw-name">暗房放大机 B&amp;W</span>
+        <button class="dw-reset" data-reset="darkroom" title="复位本节">↺</button>
+        <span class="dw-caret">▾</span>
+      </div>
+      <div class="dw-body">
+        <div class="ctl-sub">光学滤色镜</div>
+        <div class="row tints" id="bwFilters">
+          <button class="tint on" data-b="none">标准</button>
+          <button class="tint" data-b="yellow">黄镜</button>
+          <button class="tint" data-b="orange">橙镜</button>
+          <button class="tint" data-b="red">红镜</button>
+          <button class="tint" data-b="green">绿镜</button>
+        </div>
+        <div class="ctl-sub">相纸药水</div>
+        <div class="row tints" id="bwTones">
+          <button class="tint on" data-t="neutral">纯银盐</button>
+          <button class="tint" data-t="selenium">硒冷紫</button>
+          <button class="tint" data-t="warm">温黑</button>
+          <button class="tint" data-t="sepia">铁棕</button>
+          <button class="tint" data-t="cyan">蓝晒</button>
+        </div>
+        <div class="ctl bipolar"><div class="top"><span>相纸反差（00～5 号）</span><b id="vBwGrade">0</b></div>
+          <input id="bwGrade" type="range" min="-50" max="50" value="0" data-def="0"></div>
+        <label class="chk"><input id="vigBurn" type="checkbox"> 暗房烧边（四角保留中间调反差）</label>
+      </div>
+    </div>
+
+    <!-- 抽屉 6：漏光（默认折叠，按需展开） -->
+    <div class="drawer collapsed" data-dw="leak">
+      <div class="dw-head">
+        <label class="sw"><input id="useLeak" type="checkbox"><i></i></label>
+        <span class="dw-name">漏光 Light Leak</span>
+        <button class="dw-reset" data-reset="leak" title="复位本节">↺</button>
+        <span class="dw-caret">▾</span>
+      </div>
+      <div class="dw-body">
+        <div class="row leakstyles">
+          <button class="leakbt" data-r="255" data-g="72" data-b="36" data-rad="55"><i class="t-dot" style="background:rgb(255,72,36)"></i>暖红</button>
+          <button class="leakbt" data-r="255" data-g="160" data-b="50" data-rad="62"><i class="t-dot" style="background:rgb(255,160,50)"></i>琥珀</button>
+          <button class="leakbt" data-r="255" data-g="130" data-b="150" data-rad="50"><i class="t-dot" style="background:rgb(255,130,150)"></i>粉雾</button>
+          <button class="leakbt" data-r="130" data-g="190" data-b="255" data-rad="55"><i class="t-dot" style="background:rgb(130,190,255)"></i>冷光</button>
+        </div>
+        <div class="row2">
+          <div class="ctl"><div class="top"><span>漏光强度</span><b id="vLeak">45</b></div>
+            <input id="leak" type="range" min="0" max="100" value="45" data-def="45"></div>
+          <div class="ctl"><div class="top"><span>光斑大小</span><b id="vLeakR">55</b></div>
+            <input id="leakR" type="range" min="20" max="90" value="55" data-def="55"></div>
+        </div>
+        <div class="row2">
+          <div class="ctl"><div class="top"><span>漏光 X</span><b id="vLeakX">82</b></div>
+            <input id="leakX" type="range" min="5" max="95" value="82" data-def="82"></div>
+          <div class="ctl"><div class="top"><span>漏光 Y</span><b id="vLeakY">28</b></div>
+            <input id="leakY" type="range" min="5" max="95" value="28" data-def="28"></div>
+        </div>
+        <div class="ctl"><div class="top"><span>漏光角度</span><b id="vLeakAng">20°</b></div>
+          <input id="leakAng" type="range" min="0" max="360" value="20" data-def="20"></div>
+      </div>
+    </div>
+
+    <!-- 抽屉 7：批量冲洗（默认折叠，按需展开） -->
+    <div class="drawer collapsed" data-dw="batch">
+      <div class="dw-head">
+        <span class="sw ghost"></span>
+        <span class="dw-name">批量冲洗</span>
+        <button class="dw-reset" data-reset="batch" title="清空路径">↺</button>
+        <span class="dw-caret">▾</span>
+      </div>
+      <div class="dw-body">
+        <div class="bk-row">
+          <span class="bk-lab">输入</span>
+          <input id="batchIn" type="text" class="bk-path" placeholder="选择源文件夹（只读，不改原图）">
+          <button id="btnPickIn" class="mini">选…</button>
+        </div>
+        <div class="bk-row">
+          <span class="bk-lab">输出</span>
+          <input id="batchOut" type="text" class="bk-path" placeholder="导出文件夹（会自动新建）">
+          <button id="btnPickOut" class="mini">选…</button>
+        </div>
+        <div class="bk-row">
+          <span class="bk-lab">格式</span>
+          <select id="batchFmt" class="bk-path">
+            <option value="all">全部支持格式（jpg / png / tif / psd）</option>
+            <option value="jpg">只处理 JPG</option>
+            <option value="png">只处理 PNG</option>
+            <option value="tif">只处理 TIFF</option>
+            <option value="psd">只处理 PSD</option>
+            <option value="raw">只处理 RAW（arw / dng / cr2 / nef / raf）</option>
+          </select>
+        </div>
+        <div class="bk-row bk-actions">
+          <button id="btnBatch" class="mini solid">开始冲洗</button>
+          <button id="btnBatchSkip" class="mini" disabled>跳过这张</button>
+          <button id="btnBatchStop" class="mini" disabled>停止</button>
+        </div>
+        <label class="chk"><input id="fastFlat" type="checkbox"> 极速单层出片（不保分立图层，1 次置入；批量冲洗用）</label>
+        <span id="batchNote" class="bk-note">沿用当前胶片 + 全部滑杆；同名已存在会跳过</span>
+        <div class="bk-bar"><i id="batchBar"></i></div>
+      </div>
+    </div>
+
+    <div class="hintbox">
+      输出为非破坏图层组「胶片模拟 · 片名」，回 PS 可逐层开关与改不透明度。「精选」模式自动折叠重复曲线版本，点一次可切回全部 703 支。
+    </div>
+  </aside>
+
+</main>
+
+<footer class="wb-ft"><span id="status" class="status">就绪</span><span id="diag" class="diag">诊断启动中…</span></footer>
+
+<script src="../lib/CSInterface.js"></script>
+<script src="../js/styles.js?v=10"></script>
+<script src="../js/fl_grade.js?v=10"></script>
+<script src="../js/filmCanvas.js?v=10"></script>
+<script src="../js/workbench.js?v=10"></script>
+</body>
+</html>

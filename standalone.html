@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
+<title>FilmLab Core · 独立暗房（R10-S1）</title>
+<style>
+  :root {
+    --bg: #101113; --panel: #18191c; --elev: #202226; --bd: rgba(255,255,255,.06);
+    --ink: #e7e9ec; --soft: #8e939a; --amber: #e0a45c; --line: rgba(255,255,255,.07);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: var(--bg); color: var(--ink); font: 12px/1.5 "Microsoft YaHei","Segoe UI",sans-serif; overflow: hidden; }
+  .app { display: grid; grid-template-rows: 46px 1fr; height: 100vh; }
+  header { display: flex; align-items: center; justify-content: space-between; padding: 0 12px; background: var(--panel); border-bottom: 1px solid var(--bd); gap: 12px; position: relative; z-index: 70; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; letter-spacing: .04em; white-space: nowrap; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #d64e36; box-shadow: 0 0 8px #d64e36; }
+  .actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: flex-end; order: 2; margin-left: auto; }
+  button, select, input[type=text], input[type=number], input[type=date] { background: var(--elev); color: var(--ink); border: 1px solid var(--bd); border-radius: 5px; padding: 5px 8px; font-size: 12px; cursor: pointer; }
+  button:hover { border-color: var(--amber); }
+  button.primary { background: rgba(216,155,82,.2); border-color: var(--amber); color: #f6d5a3; }
+  button.mini { padding: 3px 7px; font-size: 11px; }
+  .mode { display: flex; border: 1px solid var(--bd); border-radius: 6px; overflow: hidden; }
+  .mode button { border: 0; border-radius: 0; padding: 6px 14px; background: transparent; }
+  .mode button.on { background: rgba(216,155,82,.22); color: #f6d5a3; }
+  .main { display: grid; grid-template-columns: 280px minmax(0, 1fr) 320px; min-height: 0; overflow: hidden; }
+  aside { background: var(--panel); border-right: 1px solid var(--bd); padding: 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+  aside.right { border-right: 0; border-left: 1px solid var(--bd); width: 320px; min-width: 320px; max-width: 320px; overflow-x: hidden; }
+  .sec-t { font-size: 11px; text-transform: uppercase; letter-spacing: .12em; color: var(--amber); margin-top: 4px; }
+  .lut-card { padding: 8px 10px; border-radius: 6px; border: 1px solid var(--bd); background: var(--elev); cursor: pointer; }
+  .lut-card.on { border-color: var(--amber); background: rgba(216,155,82,.12); }
+  .lut-card small { display: block; color: var(--soft); font-size: 11px; margin-top: 2px; }
+  .tpl-card { padding: 8px 10px; border-radius: 6px; border: 1px solid var(--bd); background: var(--elev); }
+  .tpl-card.on { border-color: var(--amber); background: rgba(216,155,82,.10); }
+  .tpl-card b { display: block; font-size: 12.5px; }
+  .tpl-card small { display: block; color: var(--soft); font-size: 11px; margin: 2px 0 6px; }
+  .tpl-row { display: flex; gap: 6px; }
+  .stage { display: flex; flex-direction: column; align-items: center; justify-content: center; background: #0e0f11; position: relative; padding: 16px; min-width: 0; min-height: 0; }
+  canvas { max-width: 100%; max-height: calc(100vh - 110px); object-fit: contain; box-shadow: 0 18px 50px rgba(0,0,0,.65); }
+  .tel { position: absolute; bottom: 10px; left: 16px; right: 16px; display: flex; justify-content: space-between; color: var(--soft); font-family: monospace; font-size: 11px; padding: 6px 10px 5px; border-radius: 8px; background: linear-gradient(90deg, rgba(5,6,7,.82), rgba(5,6,7,.55) 58%, rgba(5,6,7,.10)); text-shadow: 0 1px 3px rgba(0,0,0,.92), 0 0 8px rgba(0,0,0,.55); pointer-events: none; }
+  .ctl { display: flex; flex-direction: column; gap: 3px; }
+  .ctl .top { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--soft); }
+  .ctl .top b { color: var(--ink); font-weight: 500; }
+  input[type=range] { width: 100%; accent-color: var(--amber); }
+  .box { border: 1px solid var(--bd); border-radius: 6px; padding: 8px; background: rgba(0,0,0,.22); display: flex; flex-direction: column; gap: 7px; }
+  .swatches { display: flex; gap: 4px; }
+  .swatches i { flex: 1; height: 12px; border-radius: 3px; display: block; }
+  .grid9 { width: 100%; border-radius: 6px; cursor: crosshair; box-shadow: none; }
+  .hint { color: var(--soft); font-size: 11px; line-height: 1.45; }
+  .mode-easy .pro-only { display: none !important; }
+  .mode-pro .easy-only { display: none !important; }
+  /* ★ R10-S1：专业模式折叠分栏 */
+  .rsec { border: 1px solid var(--bd); border-radius: 6px; background: rgba(0,0,0,.22); }
+  .rsec > summary { cursor: pointer; padding: 7px 9px; font-size: 11.5px; color: var(--ink); list-style: none; }
+  .rsec > summary::before { content: "▸ "; color: var(--amber); }
+  .rsec[open] > summary::before { content: "▾ "; }
+  .rsec .rbody { padding: 0 9px 9px; display: flex; flex-direction: column; gap: 8px; }
+  .hsl-band { border-top: 1px dashed var(--bd); padding-top: 5px; }
+  .hsl-band:first-child { border-top: 0; padding-top: 0; }
+  .hsl-band .nm { font-size: 11px; color: var(--soft); display: flex; justify-content: space-between; }
+  .hsl-band .nm b { color: var(--ink); font-weight: 500; }
+  .tri { display: grid; grid-template-columns: 30px 1fr 34px; gap: 4px; align-items: center; }
+  .tri span { font-size: 10px; color: var(--soft); white-space: nowrap; }
+  .tri em { font-size: 10.5px; color: var(--ink); font-style: normal; text-align: right; }
+  #curvePad { display:block; width: 100%; max-height: none; box-shadow: none; border-radius: 4px; background: #0d0c0b; cursor: crosshair; touch-action: none; }
+  /* ★ R11-S9：总开关关闭时整个分区置灰且不再接收曲线拖拽 */
+  .acc.off > .accBody { opacity: .42; pointer-events: none; filter: grayscale(.35); }
+
+  .badge { font-size: 10px; color: #f6d5a3; background: rgba(216,155,82,.18); border: 1px solid rgba(216,155,82,.5); border-radius: 3px; padding: 0 4px; margin-left: 4px; }
+  /* ---- Studio v3：分类折叠 / 库 / 直方图 / 色轮 ---- */
+  .acc { border:1px solid rgba(235,220,200,.10); border-radius:6px; margin:0 0 8px; background:rgba(255,255,255,.015); }
+  .acc > header { display:flex; align-items:center; gap:6px; padding:6px 8px; cursor:pointer; user-select:none; }
+  .acc > header b { flex:1; font-size:12px; letter-spacing:.02em; color:var(--ink); font-weight:600; }
+  .acc > header .sw { font-size:10.5px; color:var(--soft); display:flex; align-items:center; gap:3px; }
+  .acc > header .resetBtn { padding:1px 6px; font-size:10px; }
+  .acc > .accBody { padding:4px 8px 8px; display:none; }
+  .acc.open > .accBody { display:block; }
+  .acc .sub { font-size:10.5px; color:var(--amber); opacity:.85; margin:6px 0 2px; letter-spacing:.04em; }
+  .acc.hidden { display:none; }
+  .mode-easy .pro-only { display:none !important; }
+  .mode-easy .easy-only { display:flex !important; }
+  .app:not(.mode-easy) .easy-only { display:none !important; }
+  .set-wrap { position: relative; margin-left: 8px; order: 3; }
+  #setMenu { display:none; position:absolute; right:0; top:34px; z-index:60; width:250px; background:#171a1d; border:1px solid var(--bd); border-radius:8px; padding:10px; box-shadow:0 10px 28px rgba(0,0,0,.5); }
+  #setMenu.open { display:block; }
+  .scene-row { display:flex; flex-wrap:wrap; gap:5px; }
+  .scene-row button { flex:0 0 auto; }
+  /* ★ R11-S5：极简左栏双标签；默认胶片库，模板/盲盒按需切出 */
+  .easy-tabs { gap:5px; margin:0 0 2px; }
+  .easy-tabs button { flex:1; padding:6px 5px; font-size:11px; letter-spacing:.02em; }
+  .easy-tabs button.on { background:rgba(216,155,82,.22); border-color:var(--amber); color:#f6d5a3; }
+  .mode-easy .easy-pane.off { display:none !important; }
+  .easy-scene { display:flex; flex-direction:column; gap:4px; padding:7px 8px; border:1px solid rgba(235,220,200,.14); border-radius:6px; background:rgba(216,155,82,.06); }
+  .easy-scene .sec-t { margin:0; }
+  .easy-scene .scene-row button { padding:4px 8px; font-size:11px; }
+  .smart-meter { width:100%; padding:8px 10px; font-size:12.5px; font-weight:600; letter-spacing:.02em; border-color:rgba(224,164,92,.75); background:linear-gradient(180deg,rgba(224,164,92,.24),rgba(224,164,92,.10)); color:#ffdca8; }
+  .smart-meter:hover { background:linear-gradient(180deg,rgba(224,164,92,.34),rgba(224,164,92,.16)); }
+  #smartTip { font-size:10.5px; color:var(--soft); line-height:1.4; min-height:15px; }
+  .mode-pro .easy-only { display:none !important; }
+  .chips { display:flex; flex-wrap:wrap; gap:4px; margin:6px 0; }
+  .chip { font-size:10.5px; padding:2px 7px; border-radius:10px; border:1px solid rgba(235,220,200,.18); color:var(--soft); cursor:pointer; white-space:nowrap; }
+  .chip.on { border-color:rgba(216,155,82,.8); color:#f6d5a3; background:rgba(216,155,82,.15); }
+  #lutSearch { width:100%; padding:5px 7px; font-size:12px; background:#141210; color:var(--ink); border:1px solid rgba(235,220,200,.18); border-radius:5px; }
+  .lib-list { display:flex; flex-direction:column; gap:3px; max-height:46vh; overflow:auto; margin-top:6px; }
+  .lut-row .sty { font-size:10.5px; color:#8c8377; line-height:1.35; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .lut-row .nm { font-size:12px; }
+  .lut-row { display:flex; flex-direction:column; align-items:stretch; gap:2px; padding:5px 8px; border-radius:5px; cursor:pointer; border:1px solid transparent; }
+  .lut-row:hover { background:rgba(255,255,255,.04); }
+  .lut-row.on { border-color:rgba(216,155,82,.6); background:rgba(216,155,82,.12); }
+  .lut-row .ln { display:flex; align-items:baseline; gap:6px; }
+  .lut-row .nm { flex:1; min-width:0; font-size:12px; color:var(--ink); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .lut-row .tg { flex:none; font-size:9px; letter-spacing:.5px; color:#b08a5e; opacity:.9; }
+  .lib-foot { flex:0 0 auto; display:flex; align-items:center; gap:6px; padding:6px 12px 4px; border-top:1px solid var(--line); background:var(--panel); }
+  .histoBox { position:sticky; top:0; z-index:3; background:linear-gradient(#1b1917,#171513); padding:6px; border:1px solid rgba(235,220,200,.10); border-radius:6px; margin-bottom:8px; }
+  #histo { width:100%; height:96px; box-shadow:none; border-radius:4px; background:#0d0c0b; display:block; }
+  .histoBar { display:flex; flex-wrap:wrap; gap:4px; align-items:center; margin-top:5px; }
+  .mini-chk { font-size:10.5px; color:var(--soft); display:flex; gap:3px; align-items:center; }
+  .wheel { display:flex; flex-direction:column; align-items:center; gap:2px; flex:1; }
+  .wheel canvas { width:96px; height:96px; border-radius:50%; box-shadow:0 0 0 1px rgba(235,220,200,.15); cursor:crosshair; }
+  /* ===== R11-3 · 中性专业暗房（Lightroom / Capture One 级） ===== */
+  html, body { background: var(--bg); color: var(--ink); font: 12px/1.45 "Segoe UI","Microsoft YaHei",sans-serif; -webkit-font-smoothing: antialiased; }
+  header { background: #151619; border-bottom: 1px solid var(--line); padding: 0 14px; }
+  .brand { font-weight: 600; letter-spacing: .02em; color: #f2f4f7; }
+  .brand .dot { width: 6px; height: 6px; border-radius: 50%; background: #c8ccd2; box-shadow: none; }
+  aside { background: var(--panel); border-right: 1px solid var(--line); }
+  aside.right { border-left: 1px solid var(--line); }
+  .sec-t, .lib-t { font-size: 10.5px; text-transform: none; letter-spacing: .10em; color: #a2a7ae; font-weight: 600; }
+  .lib-head { display: flex; align-items: center; gap: 8px; }
+  .lib-t { font-size: 12px; letter-spacing: .04em; color: #d7dade; flex: 1; }
+  .pill-mini { font-size: 10px; color: #9aa0a7; background: rgba(255,255,255,.05); border: 0; border-radius: 3px; padding: 1px 6px; font-variant-numeric: tabular-nums; }
+  /* —— 滑杆：2px 细槽 + 哑光金属小方块滑块 —— */
+  input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 16px; background: transparent; outline: none; margin: 2px 0; cursor: default; }
+  input[type=range]::-webkit-slider-runnable-track { height: 2px; border-radius: 2px; background: #2b2e33; }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 10px; height: 10px; margin-top: -4px; border-radius: 2px; background: linear-gradient(180deg,#eceef1,#b9bdc4); border: 1px solid rgba(0,0,0,.55); box-shadow: 0 1px 2px rgba(0,0,0,.45); transition: transform .12s ease, box-shadow .12s ease; }
+  input[type=range]:hover::-webkit-slider-thumb { transform: scale(1.16); background: linear-gradient(180deg,#fbfcfd,#cfd3d9); }
+  input[type=range]:active::-webkit-slider-thumb { box-shadow: 0 0 0 2px rgba(224,164,92,.30); background: linear-gradient(180deg,#fff,#e2e6ea); }
+  input[type=range]::-moz-range-track { height: 2px; border-radius: 2px; background: #2b2e33; }
+  input[type=range]::-moz-range-thumb { width: 9px; height: 9px; border-radius: 2px; background: #d3d7dc; border: 1px solid rgba(0,0,0,.55); }
+  #temp::-webkit-slider-runnable-track { background: linear-gradient(90deg,#3b4c66,#2b2e33 50%,#6d5c34); }
+  #tint::-webkit-slider-runnable-track { background: linear-gradient(90deg,#3d5a44,#2b2e33 50%,#6b3d5d); }
+  #saturation::-webkit-slider-runnable-track { background: linear-gradient(90deg,#2b2e33,#6b5648 55%,#a2654d); }
+  /* —— 滚动条：4–5px 半透明细条 —— */
+  * { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.16) transparent; }
+  *::-webkit-scrollbar { width: 5px; height: 5px; }
+  *::-webkit-scrollbar-track { background: transparent; }
+  *::-webkit-scrollbar-thumb { background: rgba(255,255,255,.14); border-radius: 3px; }
+  *::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,.24); }
+  *::-webkit-scrollbar-button { display: none; }
+  /* —— 复选框 → 精制微开关 —— */
+  input[type=checkbox] { -webkit-appearance: none; appearance: none; position: relative; width: 24px; height: 13px; border-radius: 7px; background: #24262b; border: 1px solid rgba(255,255,255,.12); cursor: pointer; flex: none; transition: background .15s; }
+  input[type=checkbox]::after { content: ""; position: absolute; left: 1px; top: 1px; width: 11px; height: 9px; border-radius: 5px; background: #8f949b; transition: left .15s, background .15s; }
+  input[type=checkbox]:checked { background: rgba(224,164,92,.22); border-color: rgba(224,164,92,.45); }
+  input[type=checkbox]:checked::after { left: 11px; background: #edc795; }
+  /* —— 按钮：扁平轻磨砂 —— */
+  button { background: #22242a; color: #dfe2e6; border: 1px solid rgba(255,255,255,.07); border-radius: 4px; padding: 5px 9px; font-size: 11.5px; }
+  button:hover { background: #2a2d34; border-color: rgba(255,255,255,.14); }
+  button.primary { background: rgba(224,164,92,.15); border-color: rgba(224,164,92,.42); color: #f3d6ab; }
+  button.primary:hover { background: rgba(224,164,92,.24); }
+  select, input[type=text], input[type=number] { background: #202226; border: 1px solid rgba(255,255,255,.08); border-radius: 4px; color: #dfe2e6; }
+  select:focus, input:focus { outline: none; border-color: rgba(224,164,92,.45); }
+  /* —— 层级：去框，改用细线 + 留白 —— */
+  .acc { border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; margin: 0; }
+  .acc > header { padding: 8px 2px; gap: 8px; }
+  .acc > header b { font-weight: 600; font-size: 11.5px; letter-spacing: .02em; }
+  .acc > header .sw::after { content: ""; }
+  .acc > .accBody { padding: 2px 2px 12px; }
+  .acc .sub { color: #8f949b; font-size: 10px; letter-spacing: .08em; margin: 10px 0 4px; }
+  .ctl { gap: 2px; padding: 1px 0; }
+  .ctl .top { font-size: 11px; color: #9aa0a7; align-items: baseline; }
+  .ctl .top b { font-size: 10.5px; color: #dfe3e8; font-weight: 500; background: rgba(255,255,255,.045); border-radius: 3px; padding: 0 5px; min-width: 32px; text-align: right; display: inline-block; font-variant-numeric: tabular-nums; }
+  .tri em, .hint, .tel { font-variant-numeric: tabular-nums; }
+  .tri em { color: #cfd4da; }
+  .box { border: 1px solid var(--line); border-radius: 5px; background: rgba(255,255,255,.012); }
+  .histoBox { background: #1a1b1f; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; padding: 8px 2px; }
+  #histo { background: #121316; border-radius: 2px; }
+  .histoTit { font-size: 11px; color: #a2a7ae; }
+  .histoBar .mini-chk { color: #9aa0a7; }
+  .mini-chk { font-size: 10.5px; color: #9aa0a7; gap: 5px; }
+  .mode { border: 1px solid rgba(255,255,255,.07); border-radius: 4px; background: #1c1e22; }
+  .mode button { background: transparent; border: 0; padding: 5px 13px; font-size: 11px; color: #9aa0a7; }
+  .mode button.on { background: rgba(224,164,92,.18); color: #f0cd9d; }
+  /* —— 左栏库：单套紧凑列表 —— */
+  .chips { gap: 3px; margin: 7px 0 4px; }
+  .chip { font-size: 10px; padding: 2px 7px; border-radius: 3px; border: 1px solid transparent; color: #8f949b; background: rgba(255,255,255,.035); letter-spacing: .02em; }
+  .chip:hover { background: rgba(255,255,255,.075); color: #cfd4da; }
+  .chip.on { border-color: rgba(224,164,92,.45); color: #f0cd9d; background: rgba(224,164,92,.12); }
+  #lutSearch { background: #1d1f23; border: 1px solid rgba(255,255,255,.07); border-radius: 4px; font-size: 11.5px; padding: 5px 8px; }
+  #lutSearch:focus { border-color: rgba(224,164,92,.42); }
+  .lib-list { max-height: none; flex: 1 1 auto; min-height: 200px; gap: 0; margin-top: 4px; padding-right: 2px; }
+  aside > .pro-only { flex: 1 1 auto; min-height: 0; }
+  .lut-row { border: 0; border-radius: 3px; padding: 5px 7px 6px; gap: 1px; border-bottom: 1px solid rgba(255,255,255,.035); }
+  .lut-row:hover { background: rgba(255,255,255,.045); }
+  .lut-row.on { background: rgba(224,164,92,.10); box-shadow: inset 2px 0 0 rgba(224,164,92,.9); border-bottom-color: transparent; }
+  .lut-row .nm { font-size: 11.5px; color: #dfe3e8; letter-spacing: .01em; }
+  .lut-row .tg { font-size: 8.5px; letter-spacing: .08em; color: #7f858d; opacity: 1; }
+  .lut-row.on .tg { color: #d9ae74; }
+  .lut-row .sty { font-size: 10px; color: #82878e; letter-spacing: .01em; }
+  .lut-row.on .sty { color: #b6bbc2; }
+  .lib-foot { margin-top: 6px; border-top: 1px solid var(--line); padding-top: 6px; }
+  .badge { border: 0; background: rgba(224,164,92,.14); color: #f0cd9d; border-radius: 3px; }
+  .tel { color: #71767d; font-size: 10.5px; letter-spacing: .02em; }
+  #curvePad { background: #121316; border-radius: 2px; }
+  .swatches i { border-radius: 2px; }
+  .wheel canvas { box-shadow: 0 0 0 1px rgba(255,255,255,.08); }
+  .wheel .cap { font-size:10.5px; color:var(--soft); }
+  .wheelRow { display:flex; gap:6px; }
+  .pills { display:flex; flex-wrap:wrap; gap:4px; margin:2px 0 6px; }
+  .hp { font-size:10.5px; padding:2px 7px; border-radius:9px; cursor:pointer; color:#fff; opacity:.55; border:1px solid transparent; }
+  .hp.on { opacity:1; border-color:#fff; }
+  .hsl-band.hide { display:none; }
+  #maskOverlay { position:absolute; pointer-events:none; display:none; z-index:5; }
+  .disabled, input:disabled, select:disabled, button:disabled { opacity:.36; pointer-events:none; filter:grayscale(.6); }
+  .sec-t .pill-mini { font-size:9.5px; color:#f6d5a3; border:1px solid rgba(216,155,82,.4); border-radius:8px; padding:0 5px; margin-left:4px; }
+/* R11-4 银盐暗房工业设计（吸收 lutsmix.html 语言） */
+:root {
+  --bg: #0b0a09; --panel: #12100e; --elev: #191613; --bd: rgba(236,226,210,.085);
+  --ink: #ede6da; --soft: #a59c8e; --muted: #696156;
+  --amber: #d89b52; --amber-soft: rgba(216,155,82,.12); --crimson: #c6543a;
+  --line: rgba(236,226,210,.085);
+}
+html, body { background: var(--bg); color: var(--ink); font-family: "Noto Sans SC","Microsoft YaHei",sans-serif; font-size: 12.5px; -webkit-font-smoothing: antialiased; }
+body::before {
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 9999; opacity: .032;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.app { grid-template-rows: 52px 1fr; background: radial-gradient(ellipse at 50% 45%, #171411 0%, #0b0a09 72%); }
+header { background: rgba(18,16,14,.9); border-bottom: 1px solid var(--line); backdrop-filter: blur(12px); padding: 0 18px; }
+.brand { gap: 11px; font-weight: 400; }
+.brand-title { font-family: var(--serif); font-size: 17px; letter-spacing: .13em; color: var(--ink); }
+.brand-title b { font-weight: 500; color: var(--amber); }
+.brand-sub { font-family: 'JetBrains Mono',Consolas,monospace; font-size: 9.5px; letter-spacing: .18em; color: var(--muted); padding-left: 10px; border-left: 1px solid var(--line); text-transform: uppercase; }
+.safelight-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--crimson); box-shadow: 0 0 10px 2px rgba(198,84,58,.7); animation: safebreathe 4.5s ease-in-out infinite; }
+@keyframes safebreathe { 0%,100% { opacity:.65; transform: scale(.95); } 50% { opacity:1; transform: scale(1.08); } }
+.mode-switch { display:flex; align-items:center; background: var(--bg); border:1px solid var(--line); border-radius:999px; padding:3px; gap:2px; }
+.mode-switch button { border:0; background:transparent; color: var(--soft); font-size:11.5px; letter-spacing:.06em; padding:4px 15px; border-radius:999px; }
+.mode-switch button.on { background: var(--bg-active); color: var(--amber); box-shadow: inset 0 0 0 1px rgba(216,155,82,.25); }
+button { background: var(--elev); border:1px solid var(--border-strong); border-radius:4px; color: var(--ink); font-size:11.5px; padding:5px 11px; letter-spacing:.03em; }
+button:hover { background: var(--bg-hover); border-color: rgba(236,226,210,.28); }
+button.primary { background: linear-gradient(180deg, rgba(216,155,82,.22), rgba(216,155,82,.12)); border-color: rgba(216,155,82,.45); color:#f4d3a1; }
+button.mini { padding:3px 8px; font-size:10.5px; }
+select, input[type=text], input[type=number] { background: var(--bg); border:1px solid var(--border-strong); border-radius:4px; color: var(--ink); font-size:11.5px; padding:5px 8px; }
+aside { background: rgba(18,16,14,.78); border-right:1px solid var(--line); }
+aside.right { border-left:1px solid var(--line); border-right:0; }
+.mode-pro aside:not(.right) { padding:0; overflow:hidden; }
+.mode-easy aside:not(.right) { padding:12px; overflow-y:auto; }
+aside .libwrap { flex:1 1 auto; min-height:0; display:flex; flex-direction:column; }
+.stage { background: #0a0908; }
+canvas#glCanvas { box-shadow: 0 28px 80px rgba(0,0,0,.75), 0 0 0 1px rgba(236,226,210,.07); }
+.tel { color:#7c7264; font-family:'JetBrains Mono',Consolas,monospace; font-size:10.5px; letter-spacing:.06em; }
+/* 左栏三段一体 */
+.panel-head { padding:13px 14px 10px; border-bottom:1px solid var(--line); display:flex; flex-direction:column; gap:9px; }
+.panel-title-row { display:flex; align-items:baseline; justify-content:space-between; }
+.panel-title { font-family: var(--serif); font-size:15px; letter-spacing:.13em; color: var(--ink); }
+.panel-count { font-family:'JetBrains Mono',Consolas,monospace; font-size:9.5px; color: var(--muted); letter-spacing:.06em; }
+.search-box { position:relative; display:flex; align-items:center; }
+.search-box input { width:100%; background: var(--bg); border:1px solid var(--line); border-radius:4px; padding:7px 26px 7px 10px; color: var(--ink); font-size:11.5px; outline:none; }
+.search-box input:focus { border-color: rgba(216,155,82,.45); }
+.search-box input::placeholder { color: var(--muted); }
+.search-clear { position:absolute; right:4px; background:none; border:0; color: var(--muted); font-size:14px; padding:2px 6px; display:none; }
+.search-clear.show { display:block; }
+.search-clear:hover { color: var(--ink); background:none; }
+.cat-bar { padding:8px 12px; border-bottom:1px solid var(--line); display:flex; flex-wrap:wrap; gap:4px; max-height:112px; overflow-y:auto; }
+.cat-bar:nth-of-type(2) { border-bottom:1px solid var(--line); }
+.cat-pill { display:inline-flex; align-items:center; gap:4px; background:transparent; border:1px solid var(--line); border-radius:999px; padding:2px 8px; font-size:10.5px; color: var(--soft); cursor:pointer; transition:all .16s ease; }
+.cat-pill .num { font-family:'JetBrains Mono',Consolas,monospace; font-size:9px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.cat-pill:hover { border-color: var(--border-strong); color: var(--ink); }
+.cat-pill.active { background: var(--amber-soft); border-color: rgba(216,155,82,.48); color:#f3d2a0; }
+.cat-pill.active .num { color: var(--amber); }
+.lut-list { flex:1 1 auto; min-height:0; overflow-y:auto; padding:7px 9px 14px; display:flex; flex-direction:column; gap:2px; }
+.lut-item { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 9px; border-radius:4px; border:1px solid transparent; cursor:pointer; transition:all .15s ease; }
+.lut-item:hover { background: var(--elev); border-color: var(--line); }
+.lut-item.active { background: linear-gradient(90deg, rgba(216,155,82,.14), rgba(216,155,82,.03)); border-color: rgba(216,155,82,.42); }
+.lut-meta { min-width:0; flex:1; }
+.lut-name { font-size:12px; color: var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; letter-spacing:.02em; }
+.lut-item.active .lut-name { color:#f6dab0; font-weight:500; }
+.lut-sub { font-size:10px; color: var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:1px; letter-spacing:.01em; }
+.lut-right { display:flex; align-items:center; gap:6px; flex-shrink:0; }
+.lut-thumb { width:52px; height:34px; border-radius:3px; border:1px solid rgba(236,226,210,.14); display:block; flex-shrink:0; image-rendering:auto; transition:border-color .18s; }
+.lut-item:hover .lut-thumb { border-color: rgba(236,226,210,.34); }
+.lut-item.active .lut-thumb { border-color: rgba(216,155,82,.75); box-shadow: 0 0 10px rgba(216,155,82,.22); }
+.recipe-list { display:flex; flex-direction:column; gap:5px; max-height:168px; overflow-y:auto; margin-top:7px; }
+.recipe-card { display:flex; align-items:center; gap:6px; padding:5px 5px 5px 7px; border:1px solid var(--line); border-radius:4px; background:rgba(255,255,255,.018); }
+.recipe-thumb { width:38px; height:38px; border-radius:3px; border:1px solid rgba(236,226,210,.14); flex:none; object-fit:cover; background:#0a0908; }
+.recipe-meta { flex:1; min-width:0; }
+.recipe-name { font-size:11px; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.recipe-sub { font-size:9px; color:var(--muted); font-family:'JetBrains Mono',Consolas,monospace; }
+.recipe-ops { display:flex; gap:3px; flex:none; }
+.recipe-ops button { padding:1px 5px; font-size:9.5px; }
+.film-strip { position:absolute; left:50%; bottom:36px; transform:translateX(-50%); z-index:14; display:flex; align-items:center; gap:8px; padding:5px 7px; background:rgba(12,11,10,.88); border:1px solid rgba(236,226,210,.14); border-radius:5px; box-shadow:0 10px 30px rgba(0,0,0,.55); backdrop-filter:blur(8px); max-width:calc(100% - 36px); }
+.film-strip-items { display:flex; gap:5px; overflow-x:auto; max-width:calc(100vw - 520px); padding-bottom:1px; }
+.fs-item { width:66px; height:46px; border:1px solid rgba(236,226,210,.16); border-radius:3px; overflow:hidden; flex:none; cursor:pointer; opacity:.72; background:#0a0908; padding:0; }
+.fs-item img { width:100%; height:100%; object-fit:cover; display:block; }
+.fs-item.active { opacity:1; border-color:var(--amber); box-shadow:0 0 0 1px rgba(216,155,82,.5); }
+.film-carry { display:flex; align-items:center; gap:4px; font-size:10px; color:var(--soft); white-space:nowrap; }
+.film-carry input[type=checkbox] { width:24px; height:14px; }
+.film-carry input[type=checkbox]::after { width:8px; height:8px; }
+.film-carry input[type=checkbox]:checked::after { left:13px; }
+.lut-badge { font-family:'JetBrains Mono',Consolas,monospace; font-size:8.5px; padding:1px 4px; border-radius:3px; border:1px solid var(--line); color: var(--muted); letter-spacing:.04em; }
+.fav-btn { background:none; border:0; color: var(--muted); cursor:pointer; font-size:12px; line-height:1; padding:2px; opacity:.45; transition:all .15s; }
+.fav-btn:hover { opacity:1; color: var(--amber); background:none; border:0; }
+.fav-btn.faved { opacity:1; color: var(--amber); }
+.lib-foot { border-top:1px solid var(--line); padding:7px 12px 9px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+#libStat { font-family:'JetBrains Mono',Consolas,monospace; font-size:9.5px; color: var(--muted); }
+/* 右栏 ctrl-section 化 */
+.acc { border:0; border-bottom:1px solid var(--line); border-radius:0; background:transparent; margin:0; }
+.acc > header { padding:11px 14px; gap:8px; flex-wrap:nowrap; }
+.acc > header b { font-family: var(--serif); font-size:12.5px; font-weight:500; letter-spacing:.11em; color: var(--ink-soft); text-transform:none; white-space:nowrap; min-width:0; overflow:hidden; text-overflow:ellipsis; }
+#secCal > header { padding-left: 8px; padding-right: 8px; gap: 5px; letter-spacing: 0; }
+#secCal > header b { font-size: 12px; letter-spacing: .02em; }
+#secCal > header .sw { flex: 0 0 auto; white-space: nowrap; }
+#secCal > header .resetBtn { flex: 0 0 auto; white-space: nowrap; }
+.acc > header .sw { font-family:'JetBrains Mono',Consolas,monospace; font-size:9px; color: var(--muted); }
+.acc > header .resetBtn { padding:1px 7px; font-size:9.5px; color: var(--muted); background:transparent; border:0; }
+.acc > header .resetBtn:hover { color: var(--amber); background:transparent; }
+.acc > .accBody { padding:2px 14px 14px; }
+.acc .sub { font-family:'JetBrains Mono',Consolas,monospace; font-size:9px; letter-spacing:.14em; color: var(--muted); margin:10px 0 4px; text-transform:uppercase; }
+.acc > header b::before { content: "▸ "; color: var(--amber); font-size:10px; }
+.acc.open > header b::before { content: "▾ "; }
+/* 滑杆：2px 细槽 + 12px 哑光圆点 */
+input[type=range], aside.right input[type=range], .tri input[type=range] { -webkit-appearance:none; appearance:none; width:100%; height:14px; background:transparent; outline:none; margin:1px 0; cursor:pointer; }
+input[type=range]::-webkit-slider-runnable-track { height:2px; border-radius:99px; background: rgba(236,226,210,.16); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; appearance:none; width:12px; height:12px; margin-top:-5.5px; border-radius:50%; background: var(--ink); border:2px solid var(--panel); box-shadow: 0 0 0 1px rgba(236,226,210,.35); transition: transform .15s ease, background .15s ease, box-shadow .15s; }
+input[type=range]:hover::-webkit-slider-thumb { background: var(--amber); transform: scale(1.18); box-shadow: 0 0 10px var(--amber-glow); }
+input[type=range]:active::-webkit-slider-thumb { background:#f5d2a0; box-shadow: 0 0 0 3px rgba(216,155,82,.18); }
+input[type=range]::-moz-range-track { height:2px; border-radius:99px; background: rgba(236,226,210,.16); }
+input[type=range]::-moz-range-thumb { width:10px; height:10px; border-radius:50%; background: var(--ink); border:2px solid var(--panel); }
+#temp::-webkit-slider-runnable-track { background: linear-gradient(90deg, rgba(86,116,158,.55), rgba(236,226,210,.14) 50%, rgba(160,132,74,.55)); }
+#tint::-webkit-slider-runnable-track { background: linear-gradient(90deg, rgba(90,132,96,.5), rgba(236,226,210,.14) 50%, rgba(150,86,132,.5)); }
+#saturation::-webkit-slider-runnable-track { background: linear-gradient(90deg, rgba(236,226,210,.14), rgba(150,120,96,.45) 55%, rgba(198,110,86,.55)); }
+/* 开关 */
+input[type=checkbox] { -webkit-appearance:none; appearance:none; position:relative; width:30px; height:16px; border-radius:999px; background: var(--bg); border:1px solid var(--border-strong); cursor:pointer; flex:none; transition:background .2s, border-color .2s; }
+input[type=checkbox]::after { content:""; position:absolute; left:2px; top:2px; width:10px; height:10px; border-radius:50%; background: var(--muted); transition:all .2s; }
+input[type=checkbox]:checked { background: var(--amber-soft); border-color: rgba(216,155,82,.55); }
+input[type=checkbox]:checked::after { left:16px; background: var(--amber); }
+/* 数值等宽 */
+.ctl .top b, .tri em, .hint, #libStat, .panel-count, .histoTit { font-variant-numeric: tabular-nums; }
+.ctl .top { font-size:11px; color: var(--ink-soft); }
+.ctl .top b { font-family:'JetBrains Mono',Consolas,monospace; font-size:10.5px; color: var(--ink); background:transparent; padding:0; min-width:30px; text-align:right; }
+.tri em { font-family:'JetBrains Mono',Consolas,monospace; color: var(--soft); }
+.histoBox { background: transparent; border:0; border-bottom:1px solid var(--line); border-radius:0; padding:10px 14px 8px; }
+#histo { background:#0a0908; border-radius:2px; }
+/* 滚动条 */
+* { scrollbar-width: thin; scrollbar-color: rgba(236,226,210,.14) transparent; }
+*::-webkit-scrollbar { width:5px; height:5px; }
+*::-webkit-scrollbar-track { background:transparent; }
+*::-webkit-scrollbar-thumb { background: rgba(236,226,210,.14); border-radius:99px; }
+*::-webkit-scrollbar-thumb:hover { background: rgba(236,226,210,.26); }
+*::-webkit-scrollbar-button { display:none; }
+.chip { border-radius:999px; border:1px solid var(--line); background:transparent; color: var(--soft); font-size:10.5px; padding:2px 8px; }
+.chip.on { background: var(--amber-soft); border-color: rgba(216,155,82,.45); color:#f3d2a0; }
+#lutSearch { background: var(--bg); border-color: var(--line); }
+
+  /* R11-4b 尺寸与密度微调 */
+  .main { grid-template-columns: 340px 1fr 338px; }
+  .cat-bar { max-height: none; padding: 7px 12px; gap: 3px 4px; }
+  .cat-pill { font-size: 10px; padding: 1px 7px; }
+  .panel-head { padding: 12px 14px 9px; gap: 8px; }
+  .lut-item { padding: 6px 10px; }
+  .lut-name { font-size: 11.5px; }
+  .lut-sub { font-size: 9.5px; }
+  .acc > header { padding: 10px 14px; }
+  .acc > header b { font-size: 11.5px; letter-spacing: .07em; white-space: nowrap; }
+  .ctl { margin: 7px 0 9px; }
+  /* R11-4c 收尾 */
+  :root { color-scheme: dark; }
+  .main { grid-template-columns: 356px 1fr 372px; }
+  .cat-pill { white-space: nowrap; }
+  .cat-bar { flex: 0 0 auto; overflow: visible; }
+  .lut-list { flex: 1 1 auto; }
+  .acc > header b { font-size: 11px; letter-spacing: .04em; }
+  .tpl-card { border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; padding: 11px 4px 10px; }
+  .tpl-card.on { background: linear-gradient(90deg, rgba(216,155,82,.10), transparent); border-bottom-color: rgba(216,155,82,.4); }
+  #blindBox { border: 0; border-top: 1px solid var(--line); border-radius: 0; background: transparent; padding: 10px 4px; }
+  .lib-foot input[type=checkbox] { width: 26px; height: 14px; }
+  .lib-foot input[type=checkbox]::after { width: 8px; height: 8px; }
+  .lib-foot input[type=checkbox]:checked::after { left: 15px; }
+  .fav-btn { font-size: 13px; opacity: .55; }
+  .selfbadge { border-color: rgba(216,155,82,.42); color: #e2b478; background: rgba(216,155,82,.08); }
+  input[type=range]::-webkit-slider-runnable-track { background: rgba(236,226,210,.2); }
+  /* R11-4d 行距与分类药丸 */
+  .cat-pill { flex: 0 0 auto; }
+  .lut-item { padding: 5px 10px; }
+  .lut-name { line-height: 1.32; }
+  .lut-sub { line-height: 1.3; margin-top: 2px; color: #8d8377; }
+  .lut-list { gap: 1px; padding: 5px 8px 12px; }
+  .lut-thumb { width: 52px; height: 34px; }
+  /* R11-4e 右栏改普通流，避免 flex 压缩导致分节重叠 */
+  aside.right { display: block; overflow-y: auto; overflow-x: hidden; padding: 0; width: 320px; min-width: 320px; max-width: 320px; }
+  aside.right > * { flex: none; }
+  aside.right .tpl-row { flex-wrap: wrap; }
+  aside.right .tpl-row > button, aside.right .tpl-row > .mini-chk { flex: 0 0 auto; }
+  .tel { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; gap: 12px; }
+  .tel span { overflow: hidden; text-overflow: ellipsis; }
+  .histoBox { position: sticky; top: 0; z-index: 3; background: var(--panel); }
+  /* R11-4f 分类折叠 + 副文案可读性 */
+  .cat-toggle-row { display:flex; align-items:center; justify-content:space-between; padding:6px 12px 0; }
+  .cat-fold { background:transparent; border:0; color:var(--soft); font-size:10.5px; letter-spacing:.06em; padding:2px 0; }
+  .cat-fold:hover { color:var(--amber); background:transparent; border:0; }
+  .cat-cur { font-family:'JetBrains Mono',Consolas,monospace; font-size:9px; color:var(--muted); letter-spacing:.04em; }
+  .lut-sub { color:#9a9084; font-size:10px; }
+  /* R11-4g 列表行禁止被 flex 压缩 */
+  .lut-item { flex: 0 0 auto; }
+  .lut-list { display: block; }
+  .lut-item { margin-bottom: 1px; }
+  /* R11-4h 极简模式 */
+  .mode-easy .box { border:0; border-top:1px solid var(--line); border-radius:0; background:transparent; padding:10px 4px; }
+  .mode-easy aside.right .ctl { margin: 3px 0 5px; }
+  .mode-easy .tpl-card { padding: 9px 4px 8px; }
+  /* ===== R11-4b 舞台缩放 / 分屏 / 溢出 / 左栏底栏 ===== */
+  .lib-tools { flex: 0 0 auto !important; margin: 0 !important; padding: 7px 12px 9px; border-top: 1px solid var(--line); background: var(--panel); display: flex; flex-direction: column; gap: 5px; }
+  .lib-tools .sec-t { margin: 0 0 1px; font-size: 9.5px; letter-spacing: .12em; color: var(--muted); }
+  .lib-tools .tpl-row { gap: 5px; }
+  .lib-tools button { font-size: 10.5px; padding: 4px 8px; }
+  #stageMain { position: relative; overflow: hidden; }
+  #stageWrap { position: absolute; left: 0; right: 0; top: 0; bottom: 0; margin: auto; line-height: 0; transform-origin: 50% 50%; will-change: transform; flex: none; }
+  #stageWrap #glCanvas { display: block; width: 100%; height: 100%; max-width: none; max-height: none; position: relative; box-shadow: 0 28px 80px rgba(0,0,0,.75), 0 0 0 1px rgba(236,226,210,.07); }
+  .stageOv { position: absolute !important; left: 0; top: 0; width: 100% !important; height: 100% !important; max-width: none !important; max-height: none !important; box-shadow: none !important; pointer-events: none; z-index: 5; }
+  #fxOv { z-index: 4; }
+  #splitOv { z-index: 6; }
+  #maskGuides { z-index: 7; }
+  #splitLine { position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(216,155,82,.9); box-shadow: 0 0 10px rgba(216,155,82,.35); cursor: ew-resize; z-index: 9; display: none; }
+  #splitLine i { position: absolute; top: 50%; left: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; background: rgba(18,16,14,.92); border: 1px solid rgba(216,155,82,.85); }
+  #splitLine i::before, #splitLine i::after { content: ""; position: absolute; top: 7px; width: 0; height: 0; border-top: 4px solid transparent; border-bottom: 4px solid transparent; }
+  #splitLine i::before { left: 4px; border-right: 5px solid rgba(216,155,82,.8); }
+  #splitLine i::after { right: 4px; border-left: 5px solid rgba(216,155,82,.8); }
+  #stageMain.panning { cursor: grabbing; }
+  #stageMain.spacepan { cursor: grab; }
+  .zoomTag { position: absolute; right: 14px; top: 12px; font-family:'JetBrains Mono',Consolas,monospace; font-size: 10px; letter-spacing:.06em; color: var(--amber); background: rgba(11,10,9,.7); border: 1px solid var(--line); border-radius: 3px; padding: 2px 6px; pointer-events: none; display: none; z-index: 10; }
+  html, body { overflow-x: hidden; }
+    .liq-tool.on { border-color: rgba(216,155,82,.8) !important; color: #f6dab0 !important; background: rgba(216,155,82,.10) !important; }
+    .face-btn.on { border-color: rgba(120,235,220,.75) !important; color: #bff7ee !important; background: rgba(120,235,220,.08) !important; }
+  #liqOv { z-index: 8 !important; }
+  #faceOv { z-index: 9 !important; }
+  /* R11-S7 导出进度 / 取消 */
+  .export-prog { position:absolute; inset:0; z-index:40; display:none; align-items:center; justify-content:center; background:rgba(6,6,6,.72); backdrop-filter:blur(4px); }
+  .export-prog.on { display:flex; }
+  .export-card { width:min(380px, calc(100% - 40px)); padding:18px 18px 15px; border:1px solid rgba(236,226,210,.18); border-radius:8px; background:rgba(18,16,14,.96); box-shadow:0 24px 60px rgba(0,0,0,.65); }
+  .export-title { font-family:var(--serif); font-size:14px; letter-spacing:.08em; color:var(--ink); }
+  .export-bar { height:6px; margin:13px 0 9px; border-radius:99px; background:rgba(255,255,255,.08); overflow:hidden; }
+  .export-bar i { display:block; width:0%; height:100%; border-radius:99px; background:linear-gradient(90deg,#a86f3c,#e0ab5e); transition:width .18s ease; }
+  .export-meta { display:flex; align-items:center; justify-content:space-between; gap:10px; font-family:'JetBrains Mono',Consolas,monospace; font-size:10px; color:var(--muted); }
+  #exportPct { color:var(--amber); font-size:11px; }
+  #exportDetail { text-align:right; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .export-actions { display:flex; justify-content:flex-end; margin-top:13px; }
+  .export-actions button { padding:6px 12px; }
+  #btnQueueExport { white-space:nowrap; padding:4px 9px; font-size:10.5px; }
+</style>
+<link rel="stylesheet" href="./css/mobile.css?v=20261129r12m9e">
+</head>
+<body>
+<input id="inpImg" class="flm-file-ghost" type="file" accept="image/*,.dng,.DNG,.cr2,.CR2,.nef,.NEF,.arw,.ARW,.raf,.RAF,.rw2,.RW2,.orf,.ORF" multiple>
+<div class="app mode-easy" id="app">
+  <header>
+    <div class="brand"><span class="safelight-dot"></span><span class="brand-title">FilmLab <b>暗房</b></span><span class="brand-sub">FILMLAB · GPU DARKROOM</span><span class="badge" id="modeBadge">极简</span></div>
+    <div class="mode-switch" style="display:none;">
+      <button id="btnEasy" class="on">极简</button>
+      <button id="btnPro">专业</button>
+    </div>
+    <div class="set-wrap">
+      <button id="btnSettings" class="mini">⚙ 设置</button>
+      <div id="setMenu">
+        <label class="mini-chk"><input id="chkPro" type="checkbox"> 专业模式（HSL / 曲线 / 色轮 / 蒙版）</label>
+        <div class="sub">场景一键氛围包</div>
+        <div class="scene-row">
+          <button class="mini" data-tpl="film_teal_orange" type="button">电影青橙</button>
+          <button class="mini" data-tpl="black_gold" type="button">黑金都市</button>
+          <button class="mini" data-tpl="wong_neon" type="button">王家卫港风</button>
+          <button class="mini" data-tpl="jp_airy" type="button">日系滨田风</button>
+          <button class="mini" data-tpl="maillard" type="button">美拉德秋日</button>
+          <button class="mini" data-tpl="black_ice" type="button">黑冰冷战</button>
+          <button class="mini" data-scene="mag">杂志褪色</button>
+          <button class="mini" data-scene="jp">日系空气</button>
+          <button class="mini" data-scene="cream">奶油高光</button>
+          <button class="mini" data-scene="night">电影夜景</button>
+          <button class="mini" data-scene="warm">复古暖调</button>
+          <button class="mini" data-scene="mono">重磅黑白</button>
+        </div>
+      </div>
+    </div>
+    <div class="actions">
+      <input id="inpLut" type="file" accept=".cube,.3dl" hidden>
+      <input id="inpRef" type="file" accept="image/*" hidden>
+      <input id="inpPack" type="file" accept=".flpack,.json" hidden>
+      <button id="btnImg">打开图片</button>
+      <button id="btnPeek">按住看原图</button>
+      <button id="btnPack" class="pro-only">打包模板</button>
+      <button id="btnPackIn" class="pro-only">导入模板</button>
+      <button id="btnSave50" class="pro-only">导出 50MP</button>
+      <button id="btnSave" class="primary">导出 JPG</button>
+    </div>
+  </header>
+
+  <div class="main">
+    <aside>
+      <!-- ★ R11-S5：极简双标签（默认胶片库；模板/盲盒互斥） -->
+      <div id="easyTabs" class="easy-only easy-tabs">
+        <button id="easyTabLib" class="on" type="button">胶片库 <span id="easyLibN">216</span></button>
+        <button id="easyTabTpl" type="button">一键模板 &amp; 盲盒</button>
+      </div>
+      <!-- 极简：一键模板 -->
+      <div id="easyTplPanel" class="easy-only easy-pane off" style="display:flex;flex-direction:column;gap:8px;">
+        <div class="sec-t">一键成片模板（点一下就好）</div>
+        <div id="tplList" style="display:flex;flex-direction:column;gap:6px;"></div>
+        <div class="sec-t">我的配方（用完还在）</div>
+        <div class="box" style="padding:8px;">
+          <div class="tpl-row">
+            <input id="recipeName" placeholder="给这套调色起个名" maxlength="24" autocomplete="off">
+            <button id="btnSaveRecipe" class="primary" style="flex:0 0 auto;">存为我的配方</button>
+          </div>
+          <div id="myRecipes" class="recipe-list"><div class="hint" id="recipeEmpty">还没有保存的配方。调好一张，点上面保存。</div></div>
+        </div>
+        <div class="sec-t">3×3 印相盲盒</div>
+        <div class="box">
+          <div class="tpl-row">
+            <input id="blindSeed" type="number" value="20261127" style="width:110px;">
+            <button id="btnBlind" class="primary" style="flex:1;">洗一卷：出 9 格</button>
+          </div>
+          <div class="hint">同一颗种子 = 同一卷胶片；点格子直接套用。</div>
+          <button id="btnReseedEasy" class="mini" type="button" style="width:100%;margin-top:4px;">换一格底片 · 刷新漏光 / 划痕 / 颗粒</button>
+          <canvas id="blindCanvas" class="grid9" style="display:none;"></canvas>
+          <button id="btnBlindCube" style="width:100%;margin-top:6px;">导出 9 格 .cube（仅色彩项）</button>
+        </div>
+      </div>
+
+      <!-- 专业 / 极简：胶片库（自研特色置顶 + PS 703 支按需加载） -->
+      <div id="libWrap" class="libwrap easy-pane">
+        <div class="easy-only easy-scene">
+          <div class="sec-t">常用场景（一点就调）</div>
+          <div class="scene-row">
+            <button data-tpl="film_teal_orange" class="mini" type="button">电影青橙（含阴影）</button>
+            <button data-scene="warm" class="mini" type="button">人像暖调</button>
+            <button data-scene="jp" class="mini" type="button">日系空气</button>
+            <button data-scene="night" class="mini" type="button">电影夜景</button>
+            <button data-scene="mono" class="mini" type="button">重磅黑白</button>
+          </div>
+        </div>
+        <div class="panel-head">
+          <div class="panel-title-row">
+            <span class="panel-title">胶片档案库</span>
+            <span class="panel-count"><span id="libCount">—</span> / <span id="libCurated">—</span></span>
+          </div>
+          <div class="search-box">
+            <input id="lutSearch" placeholder="搜索胶片、品牌或风格…" autocomplete="off">
+            <button class="search-clear" id="lutClear" title="清空">×</button>
+          </div>
+        </div>
+        <div class="cat-toggle-row"><button id="catFold" class="cat-fold" type="button">分类筛选 ▾</button><span class="cat-cur" id="catCur"></span></div>
+        <div class="cat-bar" id="catBarBrand"></div>
+        <div class="cat-bar" id="catBarStyle"></div>
+        <div id="libOnline" class="hint" style="display:none;padding:0 14px;">本地服务未连接：只显示自研 10 支。</div>
+        <div id="lutList" style="display:none;"></div>
+        <div id="lutLib" class="lut-list"></div>
+        <div class="lib-foot">
+          <label class="mini-chk" title="关闭：只显示精选库；打开：回到 703 支全集"><input id="libVariants" type="checkbox"> 全集模式</label>
+          <span class="hint" id="libStat"></span>
+        </div>
+        <div class="pro-only lib-tools">
+          <div class="sec-t">工具</div>
+          <div class="tpl-row">
+            <button id="btnLut" class="mini">导入 .cube / .3dl</button>
+            <button id="btnCube" class="mini">导出混釀 .cube</button>
+          </div>
+          <button id="btnRef" class="mini">参考图仿色 & TOP3 匹配</button>
+        </div>
+      </div>
+
+      <div id="matchBox" class="box pro-only" style="display:none;">
+        <div class="sec-t" style="margin:0;">参考图特征与 TOP 3 匹配</div>
+        <div id="matchInfo" class="hint"></div>
+        <div id="matchSwatches" class="swatches"></div>
+        <div id="matchTop3" style="display:flex;flex-direction:column;gap:4px;"></div>
+      </div>
+    </aside>
+
+    <main class="stage" id="stageMain">
+      <div id="stageWrap">
+        <canvas id="glCanvas"></canvas>
+        <canvas id="fxOv" class="stageOv" style="display:none;"></canvas>
+        <canvas id="splitOv" class="stageOv" style="display:none;"></canvas>
+        <canvas id="maskOverlay" class="stageOv" style="display:none;"></canvas>
+        <canvas id="maskGuides" class="stageOv" style="display:none;"></canvas>
+        <canvas id="liqOv" class="stageOv" style="display:none;"></canvas>
+        <canvas id="faceOv" class="stageOv" style="display:none;"></canvas>
+        <div id="splitLine" title="拖动对比线"><i></i></div>
+        <div id="exportProg" class="export-prog">
+          <div class="export-card">
+            <div class="export-title" id="exportTitle">正在导出</div>
+            <div class="export-bar"><i id="exportFill"></i></div>
+            <div class="export-meta"><span id="exportPct">0%</span><span id="exportDetail">准备中…</span></div>
+            <div class="export-actions"><button id="btnExportCancel" class="mini" type="button">取消导出</button></div>
+          </div>
+        </div>
+      </div>
+      <div id="filmStrip" class="film-strip" style="display:none;">
+        <label class="film-carry"><input id="fsCarry" type="checkbox" checked> 沿用上一张配方</label>
+        <div id="filmStripItems" class="film-strip-items"></div>
+        <button id="btnQueueExport" class="mini primary" type="button" title="连续导出底片条里的全部照片">导出队列</button>
+      </div>
+      <div class="zoomTag" id="zoomTag">100%</div>
+      <div class="tel"><span id="telLeft">准备中…</span><span id="telRight"></span><span id="glTag" style="flex:0 0 auto;padding-left:12px;color:#8a8f98;">WebGL 检测中…</span></div>
+    </main>
+
+    <aside class="right">
+      <div class="histoBox">
+        <div class="histoTit">实时直方图 <span class="hint" id="histoTip">RGB + 亮度</span></div>
+        <canvas id="histo" width="360" height="96"></canvas>
+        <div class="histoBar">
+          <label class="mini-chk pro-only"><input id="histClip" type="checkbox"> 溢出警戒</label>
+          <button id="btnZoomFit" class="mini" title="适应画布 / 100% 像素">100%</button>
+          <button id="btnUndo" class="mini" title="撤销上一动作（Ctrl+Z）">↶ 撤销</button>
+          <button id="btnRedo" class="mini" title="重做（Ctrl+Y / Ctrl+Shift+Z）">↷ 重做</button>
+          <button id="btnSplit" class="mini pro-only" title="左右分屏对比调色前后">分屏对比</button>
+          <button id="btnPeek2" class="mini">按住看原图</button>
+          <label class="mini-chk pro-only"><input id="maskOv" type="checkbox"> 蒙版红膜</label>
+          <button id="btnResetAll" class="mini">全局重置</button>
+        </div>
+      </div>
+
+      <div id="coreBox" class="pro-only" style="display:flex;flex-direction:column;gap:3px;">
+        <div class="ctl" data-core="1"><div class="top"><span>总强度</span><b id="vStr">100</b></div><input id="strength" type="range" min="0" max="100" value="100"></div>
+        <div class="ctl" data-core="1"><div class="top"><span>LUT 混合</span><b id="vLutOp">100</b></div><input id="lutOpacity" type="range" min="0" max="100" value="100"></div>
+        <div class="ctl" data-core="1"><div class="top"><span>颗粒 Grain</span><b id="vGrn">22</b></div><input id="grain" type="range" min="0" max="100" value="22"></div>
+        <div class="ctl" data-core="1"><div class="top"><span>暗角 Vignette</span><b id="vVig">20</b></div><input id="vignette" type="range" min="0" max="100" value="20"></div>
+        <div class="ctl" data-core="1"><div class="top"><span>清晰度 Clarity</span><b id="vClar">0</b></div><input id="clarity" type="range" min="-100" max="100" value="0"></div>
+      </div>
+
+      <div id="easyBox" class="easy-only" style="display:flex;flex-direction:column;gap:5px;">
+        <button id="btnSmartMeter" class="smart-meter" type="button">一键胶片测光</button>
+        <div id="smartTip">先打开照片；再按一次自动校准曝光与高光。</div>
+        <div class="ctl"><div class="top"><span>胶片浓度</span><b id="vEzLut">100</b></div><input id="ezLut" type="range" min="0" max="100" value="100"></div>
+        <div class="ctl"><div class="top"><span>曝光</span><b id="vEzExp">0.0</b></div><input id="ezExp" type="range" min="-20" max="20" value="0"></div>
+        <div class="ctl"><div class="top"><span>银盐颗粒</span><b id="vEzGrain">22</b></div><input id="ezGrain" type="range" min="0" max="100" value="22"></div>
+        <div class="ctl"><div class="top"><span>高光红晕</span><b id="vEzHal">0</b></div><input id="ezHal" type="range" min="0" max="100" value="0"></div>
+        <div class="ctl"><div class="top"><span>褪色抬黑</span><b id="vEzFade">0</b></div><input id="ezFade" type="range" min="0" max="100" value="0"></div>
+        <div class="ctl"><div class="top"><span>老镜暗角</span><b id="vEzVig">20</b></div><input id="ezVig" type="range" min="0" max="100" value="20"></div>
+      </div>
+
+      <section class="acc open pro-only" id="secBasic">
+        <header><b>基本 Basic</b><label class="sw"><input type="checkbox" class="secOn" checked> 启用</label><button class="resetBtn mini" data-sec="secBasic">复位</button><span class="caret">▾</span></header>
+        <div class="accBody">
+          <div class="sub">白平衡</div>
+          <div class="ctl"><div class="top"><span>色温 Temp</span><b id="vTemp">0</b></div><input id="temp" type="range" min="-100" max="100" value="0"></div>
+          <div class="ctl"><div class="top"><span>色调 Tint</span><b id="vTint">0</b></div><input id="tint" type="range" min="-100" max="100" value="0"></div>
+          <div class="sub">影调</div>
+          <div class="ctl"><div class="top"><span>曝光 EV</span><b id="vExp">0.0</b></div><input id="exposure" type="range" min="-20" max="20" value="0"></div>
+          <div class="ctl"><div class="top"><span>对比度</span><b id="vCon">0</b></div><input id="contrast" type="range" min="-100" max="100" value="0"></div>
+          <div class="ctl"><div class="top"><span>高光 Highlights</span><b id="vHi">0</b></div><input id="highlight" type="range" min="-100" max="100" value="0"></div>
+          <div class="ctl"><div class="top"><span>阴影 Shadows</span><b id="vSh">0</b></div><input id="shadow" type="range" min="-100" max="100" value="0"></div>
+          <div class="ctl"><div class="top"><span>白色色阶 Whites</span><b id="vWh">0</b></div><input id="white" type="range" min="-100" max="100" value="0"></div>
+          <div class="ctl"><div class="top"><span>黑色色阶 Blacks</span><b id="vBk">0</b></div><input id="black" type="range" min="-100" max="100" value="0"></div>
+          <div class="sub">偏好</div>
+          <div id="slotClarity"></div>
+          <div class="ctl"><div class="top"><span>去朦胧 Dehaze</span><b id="vDeh">0</b></div><input id="dehaze" type="range" min="0" max="100" value="0"></div>
+          <div class="ctl"><div class="top"><span>自然饱和度</span><b id="vVib">0</b></div><input id="vibrance" type="range" min="-100" max="100" value="0"></div>
+          <div class="ctl"><div class="top"><span>饱和度 Saturation</span><b id="vSat">0</b></div><input id="saturation" type="range" min="-100" max="100" value="0"></div>
+        </div>
+      </section>
+
+      <section class="acc pro-only" id="secCurve">
+        <header><b>色调曲线 Tone Curve</b><label class="sw"><input type="checkbox" class="secOn" checked> 启用</label><button class="resetBtn mini" data-sec="secCurve">复位</button><span class="caret">▾</span></header>
+        <div class="accBody">
+          <div class="sub">4 区参数</div>
+          <div class="ctl"><div class="top"><span>高光</span><b id="vCurHi">0</b></div><input id="curHi" type="range" min="-100" max="100" value="0"></div>
+          <div class="ctl"><div class="top"><span>亮调</span><b id="vCurLi">0</b></div><input id="curLi" type="range" min="-100" max="100" value="0"></div>
+          <div class="ctl"><div class="top"><span>暗调</span><b id="vCurDa">0</b></div><input id="curDa" type="range" min="-100" max="100" value="0"></div>
+          <div class="ctl"><div class="top"><span>阴影</span><b id="vCurSh">0</b></div><input id="curSh" type="range" min="-100" max="100" value="0"></div>
+          <div class="sub">RGB / R / G / B 曲线</div>
+          <div class="tpl-row">
+            <select id="selCurCh" style="flex:1;">
+              <option value="rgb">RGB 总曲线</option>
+              <option value="r">R</option>
+              <option value="g">G</option>
+              <option value="b">B</option>
+            </select>
+            <button id="btnCurReset" class="mini">重置通道</button>
+          </div>
+          <canvas id="curvePad" width="240" height="150"></canvas>
+          <div class="hint">点空白加点、拖动移动、右键删点；首尾端点可在 0–1 内水平拖动（黑场右移 / 白场左移）。</div>
+        </div>
+      </section>
+
+      <section class="acc pro-only" id="secHsl">
+        <header><b>混色器 HSL</b><label class="sw"><input type="checkbox" class="secOn" checked> 启用</label><button class="resetBtn mini" data-sec="secHsl">复位</button><span class="caret">▾</span></header>
+        <div class="accBody">
+          <div class="pills" id="hslPills"></div>
+          <label class="mini-chk" style="margin-bottom:4px;"><input id="hslAll" type="checkbox"> 全部展开</label>
+          <div id="hslRows"></div>
+        </div>
+      </section>
+
+      <section class="acc pro-only" id="secGrade">
+        <header><b>颜色分级 Color Grading</b><label class="sw"><input type="checkbox" class="secOn" checked> 启用</label><button class="resetBtn mini" data-sec="secGrade">复位</button><span class="caret">▾</span></header>
+        <div class="accBody">
+          <div class="wheelRow" id="whRows"></div>
+          <div class="ctl"><div class="top"><span>平衡 Balance</span><b id="vWhBal">0</b></div><input id="whBal" type="range" min="-100" max="100" value="0"></div>
+          <div class="hint">圆盘里直接拖：角度=色相，离圆心距离=饱和度；双击圆盘复位该区。</div>
+        </div>
+      </section>
+
+      <section class="acc pro-only" id="secCal">
+        <header><b>相机三原色</b><label class="sw"><input type="checkbox" class="secOn" checked> 启用</label><button class="resetBtn mini" data-sec="secCal">复位</button><span class="caret">▾</span></header>
+        <div class="accBody">
+          <div class="hint">青橙、富士蓝绿、复古暖红的底层扳手：先动原色，再叠 LUT，色彩不会浮在表面。</div>
+          <div class="sub">红原色 Red Primary</div>
+          <div class="ctl"><div class="top"><span>色相 Hue</span><b id="vCamRH">0</b></div><input id="camRH" type="range" min="-100" max="100" value="0"></div>
+          <div class="ctl"><div class="top"><span>饱和度 Saturation</span><b id="vCamRS">0</b></div><input id="camRS" type="range" min="-100" max="100" value="0"></div>
+          <div class="sub">绿原色 Green Primary</div>
+          <div class="ctl"><div class="top"><span>色相 Hue</span><b id="vCamGH">0</b></div><input id="camGH" type="range" min="-100" max="100" value="0"></div>
+          <div class="ctl"><div class="top"><span>饱和度 Saturation</span><b id="vCamGS">0</b></div><input id="camGS" type="range" min="-100" max="100" value="0"></div>
+          <div class="sub">蓝原色 Blue Primary</div>
+          <div class="ctl"><div class="top"><span>色相 Hue</span><b id="vCamBH">0</b></div><input id="camBH" type="range" min="-100" max="100" value="0"></div>
+          <div class="ctl"><div class="top"><span>饱和度 Saturation</span><b id="vCamBS">0</b></div><input id="camBS" type="range" min="-100" max="100" value="0"></div>
+          <div class="sub">阴影偏色 Shadow Tint</div>
+          <div class="ctl"><div class="top"><span>绿 ← → 品红</span><b id="vShTint">0</b></div><input id="shTint" type="range" min="-100" max="100" value="0"></div>
+          <div class="tpl-row">
+            <button class="mini" data-cal="teal">电影青橙</button>
+            <button class="mini" data-cal="fuji">富士蓝绿</button>
+            <button class="mini" data-cal="warm">复古暖红</button>
+            <button class="mini" data-cal="zero">归零</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="acc pro-only" id="secDetail">
+        <header><b>细节 Detail</b><label class="sw"><input type="checkbox" class="secOn" checked> 启用</label><button class="resetBtn mini" data-sec="secDetail">复位</button><span class="caret">▾</span></header>
+        <div class="accBody">
+          <div class="sub">锐化</div>
+          <div class="ctl"><div class="top"><span>数量 Amount</span><b id="vShA">0</b></div><input id="sharpAmt" type="range" min="0" max="100" value="0"></div>
+          <div class="ctl"><div class="top"><span>半径 Radius</span><b id="vShR">1.0</b></div><input id="sharpRadius" type="range" min="4" max="60" value="10"></div>
+          <div class="ctl"><div class="top"><span>细节遮罩 Masking</span><b id="vShM">0</b></div><input id="sharpMask" type="range" min="0" max="100" value="0"></div>
+          <div class="sub">减少杂色</div>
+          <div class="ctl"><div class="top"><span>明度降噪</span><b id="vNrL">0</b></div><input id="nrLuma" type="range" min="0" max="100" value="0"></div>
+          <div class="ctl"><div class="top"><span>色彩降噪</span><b id="vNrC">0</b></div><input id="nrChroma" type="range" min="0" max="100" value="0"></div>
+        </div>
+      </section>
+
+      <section class="acc pro-only" id="secFilm">
+        <header><b>物理光学 Optics</b><label class="sw"><input type="checkbox" class="secOn" checked> 启用</label><button class="resetBtn mini" data-sec="secFilm">复位</button><span class="caret">▾</span></header>
+        <div class="accBody">
+          <div class="sub">胶片风格</div>
+          <div id="slotStr"></div>
+          <div id="slotLutOp"></div>
+          <div class="ctl"><div class="top"><span>褪色抬黑 Fade</span><b id="vFade">0</b></div><input id="fade" type="range" min="0" max="100" value="0"></div>
+          <div class="ctl"><div class="top"><span>趾部底灰 Toe</span><b id="vToe">0</b></div><input id="toeAmt" type="range" min="0" max="100" value="0"></div>
+          <div class="ctl" id="rowToeB"><div class="top"><span>底灰倾向（负青 / 正暖）</span><b id="vToeB">0</b></div><input id="toeB" type="range" min="-100" max="100" value="0"></div>
+          <div class="ctl"><div class="top"><span>高光退彩</span><b id="vHiD">0</b></div><input id="hiDesat" type="range" min="0" max="100" value="0"></div>
+          <div class="ctl"><div class="top"><span>色彩密度 ColorChrome</span><b id="vChr">0</b></div><input id="colorChrome" type="range" min="0" max="100" value="0"></div>
+          <div class="sub">双片混酿</div>
+          <label class="mini-chk"><input id="dualOn" type="checkbox"> 启用双 LUT 混酿</label>
+          <select id="selLutB"></select>
+          <select id="selDualMode"><option value="mix">均匀混酿</option><option value="split">暗部 A / 高光 B 分段</option></select>
+          <div class="ctl" id="rowDualMix"><div class="top"><span>胶片 B 比例</span><b id="vDualMix">50%</b></div><input id="dualMix" type="range" min="0" max="100" value="50"></div>
+          <div class="sub">黑白暗房</div>
+          <label class="mini-chk"><input id="useDarkroom" type="checkbox"> 黑白暗房（去色 + 滤色镜）</label>
+          <div class="tpl-row">
+            <select id="bwFilter" style="flex:1;">
+              <option value="none">滤镜：无</option><option value="yellow">黄</option><option value="orange">橙</option><option value="red">红</option><option value="green">绿</option>
+            </select>
+            <select id="bwTone" style="flex:1;">
+              <option value="neutral">中性</option><option value="warm">暖调</option><option value="selenium">硒调</option><option value="cool">冷调</option>
+            </select>
+          </div>
+          <div class="ctl"><div class="top"><span>黑白反差</span><b id="vBwGrade">0</b></div><input id="bwGrade" type="range" min="-100" max="100" value="0"></div>
+          <div class="sub">光学瑕疵</div>
+          <div id="slotGrain"></div>
+          <div class="ctl"><div class="top"><span>颗粒尺寸</span><b id="vGrainSz">1.0</b></div><input id="grainScale" type="range" min="4" max="30" value="10"></div>
+          <select id="grainStyle"><option value="fine_100">细颗粒 100</option><option value="portrait_400">中颗粒 400</option><option value="gritty_1600">粗颗粒 1600</option></select>
+          <select id="crop"><option value="135">片基 135（35mm）</option><option value="120">片基 120（中画幅）</option><option value="4x5">片基 4×5（大画幅）</option></select>
+          <label class="mini-chk"><input id="grainMono" type="checkbox" checked> 单色银盐颗粒</label>
+          <div class="ctl"><div class="top"><span>光晕 Halation</span><b id="vHal">0</b></div><input id="halation" type="range" min="0" max="100" value="0"></div>
+          <div class="ctl" id="rowHalE"><div class="top"><span>光晕边缘门</span><b id="vHalE">100</b></div><input id="haloEdge" type="range" min="0" max="100" value="100"></div>
+          <div class="ctl" id="rowHalR"><div class="top"><span>光晕半径</span><b id="vHalR">40</b></div><input id="halRadius" type="range" min="0" max="100" value="40" step="1"></div>
+          <div class="ctl"><div class="top"><span>高光触发门槛</span><b id="vHalThr">自动</b></div><input id="halThr" type="range" min="0" max="100" value="0"></div>
+          <div class="ctl"><div class="top"><span>光晕色偏（橙红 ↔ 深红）</span><b id="vHalHue">0</b></div><input id="halHue" type="range" min="-100" max="100" value="0"></div>
+          <div class="ctl"><div class="top"><span>空气柔焦 Diffusion</span><b id="vDif">0</b></div><input id="diffusion" type="range" min="0" max="100" value="0"></div>
+          <div class="ctl"><div class="top"><span>烧片漏光 Leak</span><b id="vLeak">0</b></div><input id="leak" type="range" min="0" max="100" value="0"></div>
+          <div id="rowLeakStyle"><select id="leakStyle">
+            <option value="1">首格半幅烧片 (fBM)</option><option value="2">复古洋红漏光</option><option value="3">冷青夜光漏光</option><option value="0">自然三瓣漏光</option>
+          </select></div>
+          <div class="ctl"><div class="top"><span>微尘划痕 Dust</span><b id="vDust">0</b></div><input id="dust" type="range" min="0" max="100" value="0"></div>
+          <button id="btnReseed" class="primary" type="button" style="width:100%;margin:3px 0 2px;">换一格底片 · 刷新漏光 / 划痕 / 颗粒</button>
+          <div class="hint" id="reseedSeed">当前格种子 20261127</div>
+          <div class="ctl"><div class="top"><span>边缘色散 Chromatic</span><b id="vChrA">0</b></div><input id="chromatic" type="range" min="0" max="100" value="0"></div>
+          <div class="sub">暗角</div>
+          <div id="slotVig"></div>
+          <div class="ctl"><div class="top"><span>中点</span><b id="vVigR">0.42</b></div><input id="vigRadius" type="range" min="0.28" max="0.62" step="0.01" value="0.42"></div>
+          <div class="ctl"><div class="top"><span>圆度</span><b id="vVigRnd">50</b></div><input id="vigRound" type="range" min="0" max="100" value="50"></div>
+          <div class="ctl"><div class="top"><span>羽化</span><b id="vVigF">0.10</b></div><input id="vigFeather" type="range" min="0.04" max="0.36" step="0.01" value="0.10"></div>
+        </div>
+      </section>
+
+      <section class="acc pro-only" id="secChem">
+        <header><b>化学冲洗 · 负片 → 相纸</b><label class="sw"><input type="checkbox" class="secOn" checked> 启用</label><button class="resetBtn mini" data-sec="secChem">复位</button><span class="caret">▾</span></header>
+        <div class="accBody">
+          <div class="sub">负片显影</div>
+          <div class="ctl"><div class="top"><span>迫冲 / 降冲 Push/Pull</span><b id="vPush">0.0</b></div><input id="pushPull" type="range" min="-20" max="20" value="0"></div>
+          <div class="ctl"><div class="top"><span>化学底灰 Base Fog</span><b id="vFog">0</b></div><input id="baseFog" type="range" min="0" max="100" value="0"></div>
+          <div class="sub">暗房印片相纸</div>
+          <div class="ctl"><div class="top"><span>相纸</span><b id="vPaper">无</b></div>
+            <select id="printPaper">
+              <option value="none">不套相纸</option>
+              <option value="2383">Kodak 2383 电影拷贝</option>
+              <option value="endura">Kodak Endura</option>
+              <option value="fuji">Fujicolor Crystal</option>
+              <option value="bw">重磅黑白相纸</option>
+            </select>
+          </div>
+          <div class="ctl"><div class="top"><span>相纸强度</span><b id="vPrintAmt">60</b></div><input id="printAmt" type="range" min="0" max="100" value="60"></div>
+          <div class="sub">染料与光学</div>
+          <div class="ctl"><div class="top"><span>减色法染料密度</span><b id="vDye">0</b></div><input id="dyeDensity" type="range" min="0" max="100" value="0"></div>
+          <div class="ctl"><div class="top"><span>黑柔 Black Pro-Mist</span><b id="vMist">0</b></div><input id="blackMist" type="range" min="0" max="100" value="0"></div>
+          <div class="sub">乳剂光学 MTF</div>
+          <div class="ctl"><div class="top"><span>乳剂柔化 Emulsion Softness</span><b id="vEmulSoft">0</b></div><input id="emulsionSoft" type="range" min="0" max="100" value="0"></div>
+          <div class="hint">在颗粒之前把数码硬边轻轻揉开；50MP 分块共用同一张全幅柔化底图。</div>
+          <div class="sub">暗房分离染色 Split-Tone</div>
+          <label class="mini-chk"><input id="useSplit" type="checkbox"> 启用高光 / 阴影分离染色</label>
+          <div class="ctl"><div class="top"><span>染色强度</span><b id="vSplitAmt">100</b></div><input id="splitAmt" type="range" min="0" max="100" value="100"></div>
+          <div class="ctl"><div class="top"><span>阴影 青 ← → 红</span><b id="vShdCR">0</b></div><input id="shdCR" type="range" min="-100" max="100" value="0"></div>
+          <div class="ctl"><div class="top"><span>阴影 蓝 ← → 黄</span><b id="vShdBY">0</b></div><input id="shdBY" type="range" min="-100" max="100" value="0"></div>
+          <div class="ctl"><div class="top"><span>高光 青 ← → 红</span><b id="vHiCR">0</b></div><input id="hiCR" type="range" min="-100" max="100" value="0"></div>
+          <div class="ctl"><div class="top"><span>高光 蓝 ← → 黄</span><b id="vHiBY">0</b></div><input id="hiBY" type="range" min="-100" max="100" value="0"></div>
+          <div class="tpl-row">
+            <button class="mini" data-split="cross">正片负冲</button>
+            <button class="mini" data-split="teal">电影青橙</button>
+            <button class="mini" data-split="warm">复古暖红</button>
+            <button class="mini" data-split="zero">归零</button>
+          </div>
+          <div class="ctl"><div class="top"><span>cos⁴ 光学暗角</span><b id="vOptVig">0</b></div><input id="optVig" type="range" min="0" max="100" value="0"></div>
+        </div>
+      </section>
+
+      <section class="acc pro-only" id="secMask">
+        <header><b>局部蒙版 Masking</b><label class="sw"><input type="checkbox" class="secOn" checked> 启用</label><button class="resetBtn mini" data-sec="secMask">复位</button><span class="caret">▾</span></header>
+        <div class="accBody">
+          <div id="maskList" style="display:flex;flex-direction:column;gap:4px;"></div>
+          <div class="tpl-row">
+            <select id="selMaskType" style="flex:1;">
+              <option value="linear">线性渐变 Linear</option>
+              <option value="radial">径向渐变 Radial</option>
+              <option value="brush">自由画笔 Brush</option>
+            </select>
+            <button id="btnMaskAdd" class="mini primary">＋新建</button>
+          </div>
+          <div class="tpl-row">
+            <button id="btnMaskDel" class="mini">删除当前</button>
+            <button id="btnMaskUndo" class="mini">撤销</button>
+            <button id="btnBrushClear" class="mini">清空笔迹</button>
+          </div>
+          <div id="maskGeo"></div>
+          <div id="maskLocalBox">
+            <div class="ctl"><div class="top"><span>叠加强度</span><b id="vMkStr">100</b></div><input id="mkStr" type="range" min="0" max="100" value="100"></div>
+            <label class="mini-chk"><input id="mkInv" type="checkbox"> 反相 Invert</label>
+            <div class="sub">该层局部参数</div>
+            <div class="ctl"><div class="top"><span>曝光 EV</span><b id="vMkEv">0.0</b></div><input id="mkEv" type="range" min="-400" max="400" step="10" value="0"></div>
+            <div class="ctl"><div class="top"><span>对比</span><b id="vMkCon">0</b></div><input id="mkCon" type="range" min="-100" max="100" value="0"></div>
+            <div class="ctl"><div class="top"><span>饱和度</span><b id="vMkSat">0</b></div><input id="mkSat" type="range" min="-100" max="100" value="0"></div>
+            <div class="ctl"><div class="top"><span>色温</span><b id="vMkTemp">0</b></div><input id="mkTemp" type="range" min="-100" max="100" value="0"></div>
+            <div class="ctl"><div class="top"><span>色调</span><b id="vMkTint">0</b></div><input id="mkTint" type="range" min="-100" max="100" value="0"></div>
+            <div class="ctl"><div class="top"><span>高光</span><b id="vMkHi">0</b></div><input id="mkHi" type="range" min="-100" max="100" value="0"></div>
+            <div class="ctl"><div class="top"><span>阴影</span><b id="vMkSh">0</b></div><input id="mkSh" type="range" min="-100" max="100" value="0"></div>
+            <div class="ctl"><div class="top"><span>清晰度 Clarity</span><b id="vMkClar">0</b></div><input id="mkClar" type="range" min="-100" max="100" value="0"></div>
+          </div>
+          <div class="hint" id="maskTip">先新建蒙版并落笔，局部参数才会生效。</div>
+        </div>
+      </section>
+
+      <section class="acc pro-only" id="secLiquify">
+        <header><b>人像塑形 &amp; 液化</b><label class="sw"><input id="liqOn" type="checkbox" class="secOn" checked> 启用</label><button class="resetBtn mini" data-sec="secLiquify">复位</button><span class="caret">▾</span></header>
+        <div class="accBody">
+          <div class="sub">一键识别（离线 478 点，不联网）</div>
+          <div class="tpl-row">
+            <button id="faceScan" class="mini">识别人脸</button>
+            <button id="faceClear" class="mini">清除识别</button>
+            <label class="mini-chk"><input id="facePts" type="checkbox"> 关键点</label>
+            <label class="mini-chk"><input id="faceBoxChk" type="checkbox"> 人脸框</label>
+            <label class="mini-chk"><input id="faceMeshChk" type="checkbox"> 三角网</label>
+          </div>
+          <div id="faceList" class="tpl-row" style="flex-wrap:wrap;min-height:0;"></div>
+          <div class="hint" id="faceTip">打开人像后点「识别人脸」；多人脸会列出可切换。</div>
+          <div class="sub">面部塑形（自动位移场）</div>
+          <div class="ctl"><div class="top"><span>瘦脸</span><b id="vFaceSlim">0</b></div><input id="faceSlim" type="range" min="0" max="100" value="0"></div>
+          <div class="ctl"><div class="top"><span>V 脸 / 窄下巴</span><b id="vFaceV">0</b></div><input id="faceV" type="range" min="0" max="100" value="0"></div>
+          <div class="ctl"><div class="top"><span>大眼</span><b id="vFaceEye">0</b></div><input id="faceEye" type="range" min="0" max="100" value="0"></div>
+          <div class="ctl"><div class="top"><span>缩鼻翼 / 瘦鼻</span><b id="vFaceNose">0</b></div><input id="faceNose" type="range" min="0" max="100" value="0"></div>
+          <div class="ctl"><div class="top"><span>小头 / 高颅顶</span><b id="vFaceHead">0</b></div><input id="faceHead" type="range" min="0" max="100" value="0"></div>
+          <div class="ctl"><div class="top"><span>微笑嘴角</span><b id="vFaceSmile">0</b></div><input id="faceSmile" type="range" min="0" max="100" value="0"></div>
+          <div class="tpl-row">
+            <button id="faceNatural" class="mini face-btn">自然微调</button>
+            <button id="faceRefined" class="mini face-btn">上镜精致</button>
+            <button id="faceZero" class="mini">归零</button>
+          </div>
+          <div class="sub">GPU 保真磨皮（六类分割，只磨皮肤）</div>
+          <div class="tpl-row">
+            <button id="skinScan" class="mini">分割皮肤</button>
+            <label class="mini-chk"><input id="skinOn" type="checkbox"> 启用磨皮</label>
+          </div>
+          <div class="ctl"><div class="top"><span>磨皮强度</span><b id="vSkinAmt">0</b></div><input id="skinAmt" type="range" min="0" max="100" value="0"></div>
+          <div class="ctl"><div class="top"><span>细节回补</span><b id="vSkinDetail">55</b></div><input id="skinDetail" type="range" min="0" max="100" value="55"></div>
+          <div class="hint" id="skinTip">先「分割皮肤」；没分割时磨皮不生效，避免误伤背景/衣物。</div>
+          <div class="sub">手工液化笔刷（画布拖动）</div>
+          <div class="tpl-row liq-tools">
+            <button class="mini liq-tool on" data-tool="push" title="向前变形 Push">推拉</button>
+            <button class="mini liq-tool" data-tool="pucker" title="收缩 Pucker">收缩</button>
+            <button class="mini liq-tool" data-tool="bloat" title="膨胀 Bloat">膨胀</button>
+            <button class="mini liq-tool" data-tool="reconstruct" title="还原 Reconstruct">还原</button>
+            <button class="mini liq-tool" data-tool="freeze" title="保护冻结 Freeze">冻结</button>
+          </div>
+          <div class="ctl"><div class="top"><span>笔刷大小</span><b id="vLiqSize">9</b></div><input id="liqSize" type="range" min="2" max="30" value="9"></div>
+          <div class="ctl"><div class="top"><span>力度</span><b id="vLiqPower">60</b></div><input id="liqPower" type="range" min="0" max="100" value="60"></div>
+          <div class="ctl"><div class="top"><span>羽化</span><b id="vLiqFeather">80</b></div><input id="liqFeather" type="range" min="1" max="100" value="80"></div>
+          <div class="ctl"><div class="top"><span>液化总强度</span><b id="vLiqStrength">100</b></div><input id="liqStrength" type="range" min="0" max="100" value="100"></div>
+          <div class="tpl-row">
+            <button id="liqUndo" class="mini">撤销</button>
+            <button id="liqRedo" class="mini">重做</button>
+            <button id="liqClear" class="mini">清空液化</button>
+          </div>
+          <div class="hint" id="liqTip">青色 = 冻结保护区。空格 / 中键拖画布平移；按住「看原图」对比。</div>
+        </div>
+      </section>
+      <section class="acc" id="secExport">
+        <header><b>输出装裱 Output</b><label class="sw"><input type="checkbox" class="secOn" checked> 启用</label><button class="resetBtn mini" data-sec="secExport">复位</button><span class="caret">▾</span></header>
+        <div class="accBody">
+          <label class="mini-chk"><input id="frameOn" type="checkbox"> 导出套用边框</label>
+          <select id="selFrame"></select>
+          <label class="mini-chk"><input id="stampOn" type="checkbox"> 日期印记 14×11</label>
+          <div class="tpl-row">
+            <input id="stampDate" type="date" style="flex:1;">
+            <select id="stampColor" style="width:76px;"><option value="#e9dcc0">米</option><option value="#ff7a1a">橙</option><option value="#ff3b30">红</option><option value="#e8e2d4">白</option></select>
+            <select id="stampPos" style="width:76px;"><option value="br">右下</option><option value="bl">左下</option></select>
+          </div>
+          <canvas id="framePrev" style="width:100%;box-shadow:none;border-radius:4px;display:none;"></canvas>
+          <button id="btnFramePrev" class="mini">预览装裱效果</button>
+          <details class="rsec" id="textMarkSec">
+            <summary>自定义文字水印</summary>
+            <div class="rbody">
+              <label class="mini-chk"><input id="textOn" type="checkbox"> 启用文字水印</label>
+              <textarea id="textVal" rows="1" placeholder="署名 / 拍摄地 / 器材；可用 {FILM} {DATE}" style="width:100%;min-height:34px;resize:vertical;"></textarea>
+              <div class="tpl-row">
+                <select id="textPos" style="flex:1;">
+                  <option value="br">右下</option><option value="bl">左下</option>
+                  <option value="tr">右上</option><option value="tl">左上</option>
+                  <option value="bc">底部居中</option><option value="frameBottom">相框底边</option>
+                </select>
+                <select id="textFont" style="width:96px;">
+                  <option value="serif">衬线 Serif</option><option value="sans" selected>无衬线 Sans</option>
+                  <option value="mono">等宽 Mono</option><option value="script">手写 Script</option>
+                </select>
+              </div>
+              <div class="tpl-row">
+                <select id="textColor" style="flex:1;">
+                  <option value="ivory" selected>象牙白</option><option value="black">曜石黑</option>
+                  <option value="orange">复古橙红</option><option value="amber">琥珀金</option>
+                  <option value="custom">自定义色</option>
+                </select>
+                <input id="textCustom" type="color" value="#efe7d8" style="width:44px;padding:1px;">
+              </div>
+              <div class="ctl"><div class="top"><span>字号</span><b id="vTextSize">50</b></div><input id="textSize" type="range" min="10" max="110" value="50"></div>
+              <div class="ctl"><div class="top"><span>透明度</span><b id="vTextOpacity">82</b></div><input id="textOpacity" type="range" min="0" max="100" value="82"></div>
+            </div>
+          </details>
+          <div class="pro-only">
+            <div class="sub">高级：线性光工作流</div>
+            <label class="mini-chk"><input id="linOn" type="checkbox"> 线性工作流（sRGB→Linear→软肩→sRGB）</label>
+            <select id="linLutDomain" style="width:100%;margin-top:4px;">
+              <option value="0">LUT 输入 = 显示域（默认）</option>
+              <option value="1">LUT 输入 = 线性域</option>
+            </select>
+          </div>
+          <div class="ctl pro-only" id="rowCineS"><div class="top"><span>电影基底 S 弯</span><b id="vCineS">0</b></div><input id="cineS" type="range" min="0" max="100" value="0"></div>
+        </div>
+      </section>
+    </aside>
+  </div>
+</div>
+
+<script src="./js/fl_grade.js"></script>
+<script src="./js/filmCanvas.js"></script>
+<script src="./js/core/r8_adapter.js"></script>
+<script src="./js/core/curve_tools.js"></script>
+<script src="./js/core/lut_tools.js"></script>
+<script src="./js/core/shared-defaults.js"></script>
+<script src="./js/core/app-state.js?v=20261128r12m53"></script>
+<script src="./js/core/ui-bindings.js?v=20261128r12m53"></script>
+<script src="./js/core/lut-library.js?v=20261128r12m3"></script>
+<script src="./js/core/mask-editor.js"></script>
+<script src="./js/core/gl_engine.js?v=20261128r12m3"></script>
+<script src="./js/core/liquify_tools.js?v=20261127f"></script>
+<script src="./js/core/vision-runtime.js?v=20261128r12m7d"></script>
+<script src="./js/core/face_tools.js?v=20261127r11s4"></script>
+<script src="./js/core/face_mesh_topology.js"></script>
+<script src="./js/core/mesh_tools.js"></script>
+<script src="./js/core/skin_tools.js"></script>
+<script src="./js/core/model-loader.js?v=20261127r11s3"></script>
+<script src="./js/core/face-panel.js?v=20261127r11s3"></script>
+<script src="./js/core/export.js?v=20261128r12m3"></script>
+<script src="./js/core/custom_luts.js"></script>
+<script src="./js/core/preset_pack.js?v=20261128r11s9b"></script>
+<script src="./js/core/blind_box.js"></script>
+<script src="./js/core/frame_render.js?v=20261129r12m9e"></script>
+<script src="./js/core/lut_index.js"></script>
+<script src="./js/core/curated_luts.js"></script>
+<script src="./js/core/luts_bundle.js?v=20261128r12m3"></script>
+<script src="./js/core/raw-loader.js?v=20261127r11s4"></script>
+<script src="./js/core/exif.js?v=20261128r12m6b"></script>
+<script src="./js/core/geometry.js?v=20261128r12m6b"></script>
+<script src="./js/core/film-library.js?v=20261129r12m9e"></script>
+<script src="./js/core/texture-pack.js?v=20261128r12m7d"></script>
+<script src="./js/core/collage.js?v=20261129r12m9e"></script>
+<script src="./js/core/font-pack.js?v=20261128r12m7d"></script>
+<script src="./js/core/app-main.js?v=20261129r12m9e"></script>
+<script src="./js/core/mobile-ui.js?v=20261129r12m9e"></script>
+<script src="./js/core/cep-host.js?v=20261127r11s3"></script>
+</body>
+</html>

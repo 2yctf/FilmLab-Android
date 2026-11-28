@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>胶片模拟</title>
+<link rel="stylesheet" href="./css/panel.css?v=10">
+</head>
+<body>
+<header class="hd">
+  <div class="hd-title"><span class="lamp"></span>胶片模拟<span class="ver">FilmLab</span></div>
+  <div class="hd-btn">
+    <button id="btnWorkbench" class="ghost accent-ghost">大暗房</button>
+    <button id="btnRefresh" class="ghost">刷新 LUT</button>
+  </div>
+</header>
+
+<!-- 试印窗：小图预览（代理文档 420px，不重跑原图） -->
+<section class="sec scope-sec">
+  <div class="scope">
+    <div class="sprocket"></div>
+    <div class="frame">
+      <img id="pvImg" alt="" />
+      <div id="pvEmpty" class="ph">试 印 窗<br><i>选一支胶片 / 调一下滑杆</i></div>
+      <div class="scanline"></div>
+    </div>
+  </div>
+  <div class="pv-head">
+    <span id="pvName" class="pv-name">未选胶片</span>
+    <span id="pvStyle" class="tag dim">—</span>
+  </div>
+  <div id="pvDesc" class="pv-desc">列表里点一支胶片，这里出小样。</div>
+  <div id="pvHint" class="pv-hint">—</div>
+</section>
+
+<section class="sec grow">
+  <div class="row">
+    <input id="search" type="search" placeholder="搜索胶片…（portra / 400h / tri-x）">
+  </div>
+  <div class="row">
+    <div id="brandChips" class="chips"></div>
+  </div>
+  <div id="lutList" class="list"></div>
+  <div class="meta"><span id="lutCount">未加载</span></div>
+</section>
+
+<section class="sec card-sec">
+  <div class="sec-title">显影 · 强度与色调</div>
+
+  <div class="row2">
+    <div class="ctl"><div class="top"><span>整体强度</span><b id="vStrength">100</b></div>
+      <input id="strength" type="range" min="0" max="100" value="100" data-def="100"></div>
+    <div class="ctl"><div class="top"><span>LUT</span><b id="vLut">100</b></div>
+      <input id="lutOpacity" type="range" min="0" max="100" value="100" data-def="100"></div>
+  </div>
+
+  <div class="ctl"><div class="top"><span>高光压缩</span><b id="vTone">2</b></div>
+    <input id="tone" type="range" min="0" max="5" value="2" data-def="2"></div>
+</section>
+
+<section class="sec card-sec">
+  <div class="sec-title">定影 · 光晕 Halation</div>
+
+  <div class="row2">
+    <div class="ctl"><div class="top"><span>强度</span><b id="vHal">50</b></div>
+      <input id="halation" type="range" min="0" max="100" value="50" data-def="50"></div>
+    <div class="ctl"><div class="top"><span>扩散</span><b id="vHalR">40</b></div>
+      <input id="halRadius" type="range" min="0" max="100" value="40" data-def="40"></div>
+  </div>
+
+  <div class="row tints">
+    <button class="tint" data-r="255" data-g="90" data-b="30"><i class="t-dot" style="background:rgb(255,90,30)"></i>红橙</button>
+    <button class="tint" data-r="255" data-g="45" data-b="30"><i class="t-dot" style="background:rgb(255,45,30)"></i>深红</button>
+    <button class="tint" data-r="255" data-g="150" data-b="80"><i class="t-dot" style="background:rgb(255,150,80)"></i>淡金</button>
+  </div>
+</section>
+
+<section class="sec card-sec">
+  <div class="sec-title">印相 · 颗粒与暗角</div>
+
+  <div class="row2">
+    <div class="ctl"><div class="top"><span>颗粒强度</span><b id="vGrain">15</b></div>
+      <input id="grain" type="range" min="0" max="50" value="15" data-def="15"></div>
+    <div class="ctl"><div class="top"><span>暗角</span><b id="vVig">40</b></div>
+      <input id="vignette" type="range" min="0" max="100" value="40" data-def="40"></div>
+  </div>
+
+  <div class="row2">
+    <div class="ctl"><div class="top"><span>暗角半径</span><b id="vVigR">46</b></div>
+      <input id="vigRadius" type="range" min="30" max="60" value="46" data-def="46"></div>
+    <div class="ctl"><div class="top"><span>羽化</span><b id="vVigF">18</b></div>
+      <input id="vigFeather" type="range" min="5" max="35" value="18" data-def="18"></div>
+  </div>
+
+  <label class="chk"><input id="grainMono" type="checkbox" checked> 单色颗粒（更接近银盐）</label>
+</section>
+
+<footer class="ft">
+  <div class="row previewRow">
+    <label class="chk"><input id="autoPreview" type="checkbox" checked> 小图实时预览</label>
+    <label class="chk"><input id="bigPreview" type="checkbox"> 大图也跟</label>
+    <button id="btnCompare" class="ghost">按住对比</button>
+  </div>
+  <div class="ft-btns">
+    <button id="btnApply" class="primary">显影 · 应用到原图</button>
+    <button id="btnRemove" class="ghost">移除组</button>
+  </div>
+  <div id="status" class="status">就绪</div>
+</footer>
+
+<script src="./lib/CSInterface.js"></script>
+<script src="./js/styles.js?v=10"></script>
+<script src="./js/panel.js?v=10"></script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.dsh.filmlab'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.dsh.filmlab"
+        minSdk 24
+        targetSdk 34
+        versionCode 3
+        versionName "R12-M4"
+    }
+
+    signingConfigs {
+        debug {
+            // Explicit v1/v2/v3 so Android 16 and old installers have a full scheme.
+            enableV1Signing true
+            enableV2Signing true
+            enableV3Signing true
+            enableV4Signing false
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            shrinkResources false
+            signingConfig signingConfigs.debug
+            signingConfig.enableV1Signing = true
+            signingConfig.enableV2Signing = true
+            signingConfig.enableV3Signing = true
+            signingConfig.enableV4Signing = false
+        }
+        debug {
+            debuggable true
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    packaging {
+        resources {
+            excludes += ['META-INF/DEPENDENCIES', 'META-INF/LICENSE*', 'META-INF/NOTICE*']
+        }
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}
+
+// Intentionally empty: zero third-party runtime dependencies.
