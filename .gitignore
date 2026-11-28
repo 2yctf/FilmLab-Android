@@ -1,0 +1,33 @@
+# Build outputs & Gradle intermediates
+android/.gradle/
+android/app/build/
+android/local.properties
+android/app/src/main/assets/
+
+# Compiled APK & build logs (distributed via GitHub Releases)
+dist/*.apk
+dist/*.log
+dist/*.txt
+
+# Local QA screenshots & video capture packs
+视频素材包_R12M9/
+视频素材包_R12M9_胶片核心版/
+R11-*/
+R12-*-截图/
+R10-*
+R11-*
+R12-M1-*
+R12-M2-*
+R12-M3*
+R12-M4-*
+R12-M5*
+R12-M6-*
+R12-M7-*
+R12-M8-*
+R9-*
+R3*
+UI改版说明*
+_bin/
+_test/
+*.log
+*.tmp
